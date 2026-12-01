@@ -22,7 +22,7 @@ kluent = "1.73"
 turbine = "1.2.1"
 konsist = "0.18.1"
 
-composeBom = "2026.09.00"
+composeBom = "2026.11.01"
 composeNavigationHilt = "1.4.0"
 navigation3 = "1.2.0"
 navigation3Lifecycle = "2.11.0"
