@@ -57,6 +57,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 
     implementation(libs.sqldelight.driver.android)
     implementation(libs.sqldelight.async.extensions)
@@ -75,4 +76,5 @@ dependencies {
     androidTestImplementation(libs.junit.jupiter)
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.android.compiler)
+    kspAndroidTest(libs.kotlin.metadata.jvm)
 }
