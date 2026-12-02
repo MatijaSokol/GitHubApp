@@ -32,6 +32,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 
     debugImplementation(libs.compose.ui.test.manifest)
 

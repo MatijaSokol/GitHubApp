@@ -15,6 +15,7 @@ dependencies {
 
     implementation(libs.hilt.core)
     ksp(libs.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm)
 
     implementation(libs.javax.inject)
 
