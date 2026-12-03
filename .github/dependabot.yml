@@ -12,8 +12,6 @@ updates:
       time: "09:00"
       timezone: "Europe/Zagreb"
     open-pull-requests-limit: 5
-    reviewers:
-      - "MatijaSokol"
     labels:
       - "dependencies"
     groups:
@@ -28,8 +26,6 @@ updates:
       time: "09:00"
       timezone: "Europe/Zagreb"
     open-pull-requests-limit: 5
-    reviewers:
-      - "MatijaSokol"
     labels:
       - "Github Actions"
       - "dependencies"
