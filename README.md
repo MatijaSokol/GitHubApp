@@ -537,6 +537,9 @@ Android Lint fails only on issues missing from the module's `lint-baseline.xml`.
 `./gradlew updateLintBaseline` only when intentionally accepting existing issues.
 
 Dependabot checks Gradle and GitHub Actions dependencies monthly and groups Compose updates into one PR.
+Its PRs are labelled `dependencies` (GitHub Actions PRs also get `Github Actions`); both labels must exist in the
+repository, since Dependabot skips missing ones. Review requests come from `.github/CODEOWNERS`, which assigns
+`gradle/libs.versions.toml`, `gradle/wrapper/`, `.github/workflows/` and `.github/actions/` to `@MatijaSokol`.
 
 Required repository secrets:
 
