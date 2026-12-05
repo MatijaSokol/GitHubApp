@@ -116,7 +116,15 @@ coroutines:
   RedundantSuspendModifier:
     active: false
 
-TwitterCompose:
+Compose:
+  ComposableAnnotationNaming:
+    active: true
+  ComposableNaming:
+    active: true
+    # You can optionally disable the checks in this rule for regex matches against the composable name (e.g. molecule presenters)
+    # allowedComposableFunctionNames: .*Presenter,.*MoleculePresenter
+  ComposableParamOrder:
+    active: true
   CompositionLocalAllowlist:
     active: true
     allowedCompositionLocals:
@@ -125,17 +133,33 @@ TwitterCompose:
       - LocalNavigatorErrorMapper
       - LocalSharedTransitionScope
       - LocalAppDispatchers
-    # You can optionally define a list of CompositionLocals that are allowed here
-    # allowedCompositionLocals: LocalSomething,LocalSomethingElse
   CompositionLocalNaming:
     active: false
   ContentEmitterReturningValues:
     active: true
     # You can optionally add your own composables here
     # contentEmitters: MyComposable,MyOtherComposable
-  ModifierComposable:
+  ContentSlotReused:
+    active: true
+  ContentTrailingLambda:
+    active: true
+  DefaultsVisibility:
+    active: true
+  LambdaParameterEventTrailing:
+    active: true
+  LambdaParameterInRestartableEffect:
+    active: true
+  Material2:
+    active: true
+  ModifierClickableOrder:
+    active: true
+  ModifierComposed:
     active: true
   ModifierMissing:
+    active: true
+  ModifierNaming:
+    active: true
+  ModifierNotUsedAtRoot:
     active: true
   ModifierReused:
     active: true
@@ -147,18 +171,25 @@ TwitterCompose:
     # contentEmitters: MyComposable,MyOtherComposable
   MutableParams:
     active: false
-  ComposableNaming:
+  MutableStateAutoboxing:
     active: true
-    # You can optionally disable the checks in this rule for regex matches against the composable name (e.g. molecule presenters)
-    # allowedComposableFunctionNames: .*Presenter,.*MoleculePresenter
-  ComposableParamOrder:
+  MutableStateParam:
     active: true
+  ParameterNaming:
+    active: true
+  PreviewAnnotationNaming:
+    # Multipreview annotations use the project prefix instead (GitHubAppDevicePreviews, GitHubAppThemePreviews, ...).
+    active: false
   PreviewNaming:
+    # Preview functions are private and suffixed with `Preview` (see AGENTS.md "Compose Previews").
     active: true
+    previewNamingStrategy: suffix
   PreviewPublic:
     active: false
     # You can optionally disable that only previews with @PreviewParameter are flagged
     # previewPublicOnlyIfParams: false
+  RememberContentMissing:
+    active: true
   RememberMissing:
     active: true
   UnstableCollections:
