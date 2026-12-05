@@ -24,12 +24,12 @@ import com.matijasokol.coreui.preview.GitHubAppThemePreviews
 fun RoundedImage(
     imageUrl: String,
     contentDescription: String?,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 64.dp,
     borderColor: Color? = MaterialTheme.colorScheme.outline,
     borderWidth: Dp? = 2.dp,
     enabled: Boolean = true,
-    onClick: () -> Unit,
 ) {
     val fallbackPainter = ColorPainter(MaterialTheme.colorScheme.surfaceContainerHighest)
 

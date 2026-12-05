@@ -21,8 +21,8 @@ import com.matijasokol.repo.list.RepoListText
 fun RepoListHeader(
     text: RepoListText,
     queryValue: String,
-    onQueryChanged: (String) -> Unit,
-    onClearClicked: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onClearClick: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
@@ -50,8 +50,8 @@ fun RepoListHeader(
                     placeholderText = text.searchPlaceholder.asString(),
                     searchContentDescription = text.searchIconContentDescription.asString(),
                     clearSearchContentDescription = text.clearSearchButtonContentDescription.asString(),
-                    onTextChanged = onQueryChanged,
-                    onClearClicked = onClearClicked,
+                    onTextChange = onQueryChange,
+                    onClearClick = onClearClick,
                     modifier = Modifier.padding(vertical = 12.dp),
                 )
             }
@@ -66,8 +66,8 @@ private fun RepoListHeaderPreview() {
         RepoListHeader(
             text = RepoListPreviewFixtures.text,
             queryValue = "",
-            onQueryChanged = {},
-            onClearClicked = {},
+            onQueryChange = {},
+            onClearClick = {},
             scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         )
     }

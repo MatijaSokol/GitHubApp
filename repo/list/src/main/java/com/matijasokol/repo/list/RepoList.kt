@@ -48,6 +48,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -124,8 +125,9 @@ fun RepoList(
         }
     }
 
+    val currentOnEvent by rememberUpdatedState(onEvent)
     LaunchedEffect(shouldStartPaginate) {
-        if (shouldStartPaginate) onEvent(RepoListEvent.LoadMore)
+        if (shouldStartPaginate) currentOnEvent(RepoListEvent.LoadMore)
     }
 
     LaunchedEffect(lazyStaggeredGridState) {
@@ -156,8 +158,8 @@ fun RepoList(
             RepoListHeader(
                 text = state.text,
                 queryValue = state.query,
-                onQueryChanged = { onEvent(RepoListEvent.OnQueryChanged(it)) },
-                onClearClicked = { onEvent(RepoListEvent.OnQueryChanged("")) },
+                onQueryChange = { onEvent(RepoListEvent.OnQueryChanged(it)) },
+                onClearClick = { onEvent(RepoListEvent.OnQueryChanged("")) },
                 scrollBehavior = headerScrollBehavior,
             )
 
@@ -202,7 +204,7 @@ fun RepoList(
                 appliedSortType = state.repoSortType,
                 text = state.text.sortOptions,
                 backdrop = backdrop,
-                onSortTypeClicked = {
+                onSortTypeClick = {
                     onEvent(RepoListEvent.UpdateSortType(it))
                 },
             )
@@ -351,8 +353,8 @@ private fun ListScreen(
 private fun AppendRetryContent(
     errorText: String,
     retryText: String,
-    modifier: Modifier = Modifier,
     onRetryClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -386,8 +388,8 @@ private fun RetryContent(
     errorText: String,
     retryText: String,
     scrollState: ScrollState,
-    modifier: Modifier = Modifier,
     onRetryClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier
@@ -441,8 +443,8 @@ private fun RetryContent(
 @Composable
 private fun RetryButton(
     text: String,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     FilledTonalButton(onClick = onClick, modifier = modifier) {
         Icon(

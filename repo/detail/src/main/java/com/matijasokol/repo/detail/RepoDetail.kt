@@ -50,8 +50,8 @@ import com.matijasokol.repo.detail.test.TAG_REPO_DETAIL_SCREEN
 @Composable
 fun RepoDetail(
     state: RepoDetailState,
-    modifier: Modifier = Modifier,
     onEvent: (RepoDetailEvent) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
 
@@ -225,8 +225,8 @@ private fun ProfileMetric(text: String, modifier: Modifier = Modifier) {
 private fun RepositoryLinkCard(
     title: String,
     subtitle: String,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),

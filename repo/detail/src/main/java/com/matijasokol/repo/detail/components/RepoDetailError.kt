@@ -30,8 +30,8 @@ fun RepoDetailError(
     title: String,
     message: String,
     retryText: String,
-    modifier: Modifier = Modifier,
     onRetryClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
