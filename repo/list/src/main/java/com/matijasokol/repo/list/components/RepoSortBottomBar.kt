@@ -54,8 +54,8 @@ fun RepoSortBottomBar(
     appliedSortType: RepoSortType,
     text: RepoSortText,
     backdrop: Backdrop,
+    onSortTypeClick: (RepoSortType) -> Unit,
     modifier: Modifier = Modifier,
-    onSortTypeClicked: (RepoSortType) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val pressProgress = remember { Animatable(0f) }
@@ -88,7 +88,7 @@ fun RepoSortBottomBar(
                     scope.launch { pressProgress.animateTo(0f, spring(0.5f, 300f, 0.001f)) }
                 }
             },
-        onSortTypeClicked = onSortTypeClicked,
+        onSortTypeClick = onSortTypeClick,
     )
 }
 
@@ -96,8 +96,8 @@ fun RepoSortBottomBar(
 private fun RepoSortBottomBarContent(
     appliedSortType: RepoSortType,
     text: RepoSortText,
+    onSortTypeClick: (RepoSortType) -> Unit,
     modifier: Modifier = Modifier,
-    onSortTypeClicked: (RepoSortType) -> Unit,
 ) {
     val sortOptionsContentDescription = text.sortOptionsContentDescription.asString()
 
@@ -117,7 +117,7 @@ private fun RepoSortBottomBarContent(
             selected = appliedSortType is RepoSortType.Stars,
             order = appliedSortType.order,
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            onOrderClick = { onSortTypeClicked(RepoSortType.Stars(it)) },
+            onOrderClick = { onSortTypeClick(RepoSortType.Stars(it)) },
         )
         SortOption(
             label = text.forksOption.displayLabel.asString(),
@@ -126,7 +126,7 @@ private fun RepoSortBottomBarContent(
             selected = appliedSortType is RepoSortType.Forks,
             order = appliedSortType.order,
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            onOrderClick = { onSortTypeClicked(RepoSortType.Forks(it)) },
+            onOrderClick = { onSortTypeClick(RepoSortType.Forks(it)) },
         )
         SortOption(
             label = text.updatedOption.displayLabel.asString(),
@@ -135,7 +135,7 @@ private fun RepoSortBottomBarContent(
             selected = appliedSortType is RepoSortType.Updated,
             order = appliedSortType.order,
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            onOrderClick = { onSortTypeClicked(RepoSortType.Updated(it)) },
+            onOrderClick = { onSortTypeClick(RepoSortType.Updated(it)) },
         )
     }
 }
@@ -147,8 +147,8 @@ private fun SortOption(
     descendingContentDescription: String,
     selected: Boolean,
     order: SortOrder,
-    modifier: Modifier = Modifier,
     onOrderClick: (SortOrder) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val labelColor = when (selected) {
         true -> MaterialTheme.colorScheme.primary
@@ -190,8 +190,8 @@ private fun DirectionAction(
     contentDescription: String,
     order: SortOrder,
     selected: Boolean,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val contentColor = when (selected) {
         true -> MaterialTheme.colorScheme.primary
@@ -238,7 +238,7 @@ private fun RepoSortBottomBarPreview() {
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     shape = RoundedCornerShape(30.dp),
                 ),
-                onSortTypeClicked = {},
+                onSortTypeClick = {},
             )
         }
     }

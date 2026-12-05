@@ -35,8 +35,8 @@ fun SearchBar(
     placeholderText: String,
     searchContentDescription: String,
     clearSearchContentDescription: String,
-    onTextChanged: (String) -> Unit,
-    onClearClicked: () -> Unit,
+    onTextChange: (String) -> Unit,
+    onClearClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -46,7 +46,7 @@ fun SearchBar(
     ) {
         BasicTextField(
             value = text,
-            onValueChange = onTextChanged,
+            onValueChange = onTextChange,
             textStyle = LocalTextStyle.current.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = MaterialTheme.typography.bodyLarge.fontSize,
@@ -86,7 +86,7 @@ fun SearchBar(
                     if (text.isNotEmpty()) {
                         Surface(
                             modifier = Modifier.size(48.dp),
-                            onClick = onClearClicked,
+                            onClick = onClearClick,
                             shape = CircleShape,
                             color = Color.Transparent,
                             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -118,8 +118,8 @@ private fun SearchBarPreview() {
             placeholderText = "Search repositories",
             searchContentDescription = "Search",
             clearSearchContentDescription = "Clear search",
-            onTextChanged = {},
-            onClearClicked = {},
+            onTextChange = {},
+            onClearClick = {},
         )
     }
 }
