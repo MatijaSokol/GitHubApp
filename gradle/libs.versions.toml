@@ -42,7 +42,7 @@ arrow = "2.3.0.1"
 timber = "5.0.1"
 
 detekt = "1.23.8"
-detektCompose ="0.0.26"
+detektCompose = "0.4.28"
 ktlint = "1.8.0"
 
 easylauncher = "6.4.1"
@@ -126,7 +126,7 @@ ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devto
 sqldelight-gradlePlugin = { group = "app.cash.sqldelight", name = "gradle-plugin", version.ref = "sqldelight" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
 detekt-formatting = { group = "io.gitlab.arturbosch.detekt", name = "detekt-formatting", version.ref = "detekt" }
-detekt-formatting-compose = { group = "com.twitter.compose.rules", name = "detekt", version.ref = "detektCompose" }
+detekt-formatting-compose = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "detektCompose" }
 easylauncher-gradlePlugin = { group = "com.project.starter", name = "easylauncher", version.ref = "easylauncher" }
 
 [plugins]
