@@ -259,7 +259,7 @@ flowchart LR
 
 - Android Studio with JDK 21 configured.
 - Minimum supported Android version: API 24.
-- Compile SDK: API 37.
+- Compile SDK: API 37.2 (API 37 with minor API level 2; install the `Android SDK Platform 37.2` package).
 - Target SDK: API 37.
 
 The Gradle wrapper is checked in, so local builds should use `./gradlew`.

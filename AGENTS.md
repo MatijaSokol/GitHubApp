@@ -9,7 +9,7 @@ See [README.md](README.md) for the feature overview, build variants, CI workflow
 GitHubApp is an Android application for browsing GitHub repositories, built with Kotlin and Jetpack Compose following clean architecture and multi-module design principles.
 
 - **Package name:** `com.matijasokol.githubapp`
-- **Min SDK:** 24 | **Target/Compile SDK:** 37
+- **Min SDK:** 24 | **Target SDK:** 37 | **Compile SDK:** 37.2 (`compileSdk` + `compileSdkMinor` in `gradle/libs.versions.toml`; `targetSdk` takes whole API levels only)
 - **Versions:** see `gradle/libs.versions.toml` (source of truth; bumped by Dependabot). Uses AGP 9 APIs (no `CommonExtension`).
 - **Product flavors:** `environment` (`dev`, `prod`) × `mode` (`free`, `paid`) → variants such as `devPaidDebug`, `prodFreeRelease`. `free` adds the `.free` applicationId suffix and blocks the detail screen.
 
