@@ -40,7 +40,11 @@ internal fun Project.configureKotlinAndroid() {
  */
 private fun Project.configureKotlinAndroid(applicationExtension: ApplicationExtension) {
     applicationExtension.apply {
-        compileSdk = libs.versions.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+            }
+        }
 
         defaultConfig {
             minSdk = libs.versions.minSdk.get().toInt()
@@ -58,7 +62,11 @@ private fun Project.configureKotlinAndroid(applicationExtension: ApplicationExte
  */
 private fun Project.configureKotlinAndroid(libraryExtension: LibraryExtension) {
     libraryExtension.apply {
-        compileSdk = libs.versions.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+            }
+        }
 
         defaultConfig {
             minSdk = libs.versions.minSdk.get().toInt()
