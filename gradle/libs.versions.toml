@@ -6,7 +6,7 @@ minSdk = "24"
 targetSdk = "37"
 
 kotlin = "2.5.0"
-ksp = "2.3.14"
+ksp = "2.3.15"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.13.0"
 kotlinxCollections = "0.5.2"
@@ -36,7 +36,7 @@ backdrop = "2.0.2"
 sqldelight = "2.4.1"
 ktor = "3.6.2"
 
-hilt = "2.60.1"
+hilt = "2.61"
 javaxInject = "1"
 
 arrow = "2.3.0.1"
@@ -100,7 +100,7 @@ hilt-android-compiler = { group = "com.google.dagger", name = "hilt-android-comp
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javaxInject" }
 
-# Hilt 2.60.1 reads Kotlin metadata with kotlin-metadata-jvm 2.3.21, which rejects Kotlin 2.5 classes.
+# Hilt 2.61 reads Kotlin metadata only up to 2.4, so it rejects Kotlin 2.5 classes.
 # Added next to every Hilt KSP processor; remove once a Dagger release supports Kotlin 2.5 metadata.
 kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 
