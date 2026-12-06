@@ -22,7 +22,6 @@ fun RepoListHeader(
     text: RepoListText,
     queryValue: String,
     onQueryChange: (String) -> Unit,
-    onClearClick: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
@@ -46,12 +45,11 @@ fun RepoListHeader(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 SearchBar(
-                    text = queryValue,
+                    initialText = queryValue,
                     placeholderText = text.searchPlaceholder.asString(),
                     searchContentDescription = text.searchIconContentDescription.asString(),
                     clearSearchContentDescription = text.clearSearchButtonContentDescription.asString(),
                     onTextChange = onQueryChange,
-                    onClearClick = onClearClick,
                     modifier = Modifier.padding(vertical = 12.dp),
                 )
             }
@@ -67,7 +65,6 @@ private fun RepoListHeaderPreview() {
             text = RepoListPreviewFixtures.text,
             queryValue = "",
             onQueryChange = {},
-            onClearClick = {},
             scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         )
     }

@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +22,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,29 +39,34 @@ import com.matijasokol.repo.list.R
 
 @Composable
 fun SearchBar(
-    text: String,
+    initialText: String,
     placeholderText: String,
     searchContentDescription: String,
     clearSearchContentDescription: String,
     onTextChange: (String) -> Unit,
-    onClearClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val textFieldState = rememberTextFieldState(initialText)
+    val currentOnTextChange by rememberUpdatedState(onTextChange)
+
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { currentOnTextChange(it) }
+    }
+
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(20.dp),
     ) {
         BasicTextField(
-            value = text,
-            onValueChange = onTextChange,
+            state = textFieldState,
             textStyle = LocalTextStyle.current.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = MaterialTheme.typography.bodyLarge.fontSize,
             ),
             cursorBrush = SolidColor(value = MaterialTheme.colorScheme.onSurface),
-            singleLine = true,
-            decorationBox = { innerTextField ->
+            lineLimits = TextFieldLineLimits.SingleLine,
+            decorator = TextFieldDecorator { innerTextField ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -74,7 +87,7 @@ fun SearchBar(
                         Box {
                             innerTextField()
 
-                            if (text.isEmpty()) {
+                            if (textFieldState.text.isEmpty()) {
                                 Text(
                                     text = placeholderText,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -83,10 +96,10 @@ fun SearchBar(
                         }
                     }
 
-                    if (text.isNotEmpty()) {
+                    if (textFieldState.text.isNotEmpty()) {
                         Surface(
                             modifier = Modifier.size(48.dp),
-                            onClick = onClearClick,
+                            onClick = { textFieldState.clearText() },
                             shape = CircleShape,
                             color = Color.Transparent,
                             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -114,12 +127,11 @@ private fun SearchBarPreview() {
     GitHubAppPreviewContent {
         SearchBar(
             modifier = Modifier.padding(12.dp),
-            text = "compose",
+            initialText = "compose",
             placeholderText = "Search repositories",
             searchContentDescription = "Search",
             clearSearchContentDescription = "Clear search",
             onTextChange = {},
-            onClearClick = {},
         )
     }
 }
