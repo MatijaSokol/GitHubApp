@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +22,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,21 +47,34 @@ fun SearchBar(
     onClearClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val textFieldState = rememberTextFieldState(initialText = text)
+    val currentOnTextChange by rememberUpdatedState(onTextChange)
+
+    // Apply external changes (e.g. clear search) to the field without echoing the field's own edits back.
+    LaunchedEffect(text) {
+        if (textFieldState.text.toString() != text) {
+            textFieldState.setTextAndPlaceCursorAtEnd(text)
+        }
+    }
+
+    LaunchedEffect(textFieldState) {
+        snapshotFlow { textFieldState.text.toString() }.collect { currentOnTextChange(it) }
+    }
+
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(20.dp),
     ) {
         BasicTextField(
-            value = text,
-            onValueChange = onTextChange,
+            state = textFieldState,
             textStyle = LocalTextStyle.current.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = MaterialTheme.typography.bodyLarge.fontSize,
             ),
             cursorBrush = SolidColor(value = MaterialTheme.colorScheme.onSurface),
-            singleLine = true,
-            decorationBox = { innerTextField ->
+            lineLimits = TextFieldLineLimits.SingleLine,
+            decorator = TextFieldDecorator { innerTextField ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -74,7 +95,7 @@ fun SearchBar(
                         Box {
                             innerTextField()
 
-                            if (text.isEmpty()) {
+                            if (textFieldState.text.isEmpty()) {
                                 Text(
                                     text = placeholderText,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
@@ -83,7 +104,7 @@ fun SearchBar(
                         }
                     }
 
-                    if (text.isNotEmpty()) {
+                    if (textFieldState.text.isNotEmpty()) {
                         Surface(
                             modifier = Modifier.size(48.dp),
                             onClick = onClearClick,
