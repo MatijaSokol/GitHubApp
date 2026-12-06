@@ -9,10 +9,14 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.test.core.app.ApplicationProvider
 import com.matijasokol.coreui.components.LocalSharedTransitionScope
@@ -23,11 +27,13 @@ import com.matijasokol.repo.datasourcetest.network.serializeRepoResponseData
 import com.matijasokol.repo.domain.Paginator
 import com.matijasokol.repo.domain.RepoSortType
 import com.matijasokol.repo.list.RepoList
+import com.matijasokol.repo.list.RepoListEvent
 import com.matijasokol.repo.list.RepoListUiMapper
 import com.matijasokol.repo.list.test.TAG_LOADING_INDICATOR
 import com.matijasokol.repo.list.test.TAG_REPO_LIST_ITEM
 import com.matijasokol.test.coroutines.asAppDispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -168,5 +174,31 @@ class RepoListTest {
             .assertExists()
         composeTestRule.onNodeWithText(emptyResultTitle).assertDoesNotExist()
         composeTestRule.onNodeWithText(emptyResultMessage).assertDoesNotExist()
+    }
+
+    @Test
+    fun repoListSearchSendsQueryChanges() {
+        val newQuery = "android"
+        val clearDescription = testText.clearSearchButtonContentDescription.asString(resources)
+        val events = mutableListOf<RepoListEvent>()
+
+        composeTestRule.setContent {
+            FakeRootComposable {
+                RepoList(
+                    state = uiMapper.initialState(query),
+                    onEvent = events::add,
+                )
+            }
+        }
+
+        composeTestRule.onNode(hasSetTextAction()).performTextReplacement(newQuery)
+        composeTestRule.runOnIdle {
+            assertEquals(RepoListEvent.OnQueryChanged(newQuery), events.last())
+        }
+
+        composeTestRule.onNodeWithContentDescription(clearDescription).performClick()
+        composeTestRule.runOnIdle {
+            assertEquals(RepoListEvent.OnQueryChanged(""), events.last())
+        }
     }
 }

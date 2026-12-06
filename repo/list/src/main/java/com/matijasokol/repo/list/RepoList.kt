@@ -159,7 +159,6 @@ fun RepoList(
                 text = state.text,
                 queryValue = state.query,
                 onQueryChange = { onEvent(RepoListEvent.OnQueryChanged(it)) },
-                onClearClick = { onEvent(RepoListEvent.OnQueryChanged("")) },
                 scrollBehavior = headerScrollBehavior,
             )
 
