@@ -44,7 +44,7 @@ arrow = "2.3.0.1"
 timber = "5.0.1"
 
 detekt = "1.23.8"
-detektCompose = "0.4.28"
+detektCompose = "0.6.10"
 ktlint = "1.8.0"
 
 easylauncher = "6.4.1"
