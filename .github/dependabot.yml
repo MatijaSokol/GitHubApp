@@ -11,6 +11,12 @@ updates:
       interval: "monthly"
       time: "09:00"
       timezone: "Europe/Zagreb"
+    cooldown:
+      default-days: 7
+      # Google Maven has no release dates for most versions, and Dependabot skips versions without a date.
+      exclude:
+        - "androidx.*"
+        - "com.android.*"
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
@@ -19,12 +25,22 @@ updates:
       compose:
         patterns:
           - "androidx.compose*"
+      # KSP and Hilt depend on the Kotlin version, so update them in one PR.
+      # "org.jetbrains.kotlin*" would also match the separately released org.jetbrains.kotlinx libraries.
+      kotlin-toolchain:
+        patterns:
+          - "org.jetbrains.kotlin:*"
+          - "org.jetbrains.kotlin.*"
+          - "com.google.devtools.ksp*"
+          - "com.google.dagger*"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
       time: "09:00"
       timezone: "Europe/Zagreb"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - "Github Actions"

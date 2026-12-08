@@ -17,6 +17,7 @@ concurrency:
 jobs:
   increment_version:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-build
