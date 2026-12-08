@@ -512,6 +512,7 @@ Available versioning tasks include:
 ## GitHub Actions
 
 All workflows run on `ubuntu-latest` and share the JDK 21 + Gradle setup in `.github/actions/setup-build`.
+Every job has a timeout, so a stuck one stops early: 30 minutes for `claude.yml`, 15 minutes for the rest.
 
 | Workflow                                   | Runs on                                           | What it does                                                                                  |
 |--------------------------------------------|---------------------------------------------------|-----------------------------------------------------------------------------------------------|
@@ -520,6 +521,9 @@ All workflows run on `ubuntu-latest` and share the JDK 21 + Gradle setup in `.gi
 | `claude-code-review.yml`                   | PR opened or updated                              | Automatic Claude review based on `AGENTS.md` (skips fork and Dependabot PRs)                  |
 | `distribute_release_prod_apk_artifact.yml` | Manual (choose `free` or `paid`)                  | Builds the selected release APK with the version in its name and uploads its R8 `mapping.txt` |
 | `increment_version.yml`                    | Manual                                            | Bumps the app version and opens a PR into `develop`                                           |
+
+A new push to a PR cancels the older `pr_checks.yml` run of that PR. Pushes to `master`, `develop` and `release*` don't
+cancel each other, so every push gets a full check result.
 
 `pr_checks.yml` jobs run in parallel and upload their reports even when they fail:
 
@@ -536,7 +540,10 @@ All workflows run on `ubuntu-latest` and share the JDK 21 + Gradle setup in `.gi
 Android Lint fails only on issues missing from the module's `lint-baseline.xml`. Regenerate the baselines with
 `./gradlew updateLintBaseline` only when intentionally accepting existing issues.
 
-Dependabot checks Gradle and GitHub Actions dependencies monthly and groups Compose updates into one PR.
+Dependabot checks Gradle and GitHub Actions dependencies monthly and proposes only versions released at least 7 days ago.
+`androidx.*` and `com.android.*` skip that wait, because Google Maven has no release dates for most versions and
+Dependabot ignores versions without a date.
+Compose updates are grouped into one PR, and so are Kotlin, KSP and Hilt/Dagger updates.
 Its PRs are labelled `dependencies` (GitHub Actions PRs also get `Github Actions`); both labels must exist in the
 repository, since Dependabot skips missing ones. Review requests come from `.github/CODEOWNERS`, which assigns
 `gradle/libs.versions.toml`, `gradle/wrapper/`, `.github/workflows/` and `.github/actions/` to `@MatijaSokol`.

@@ -15,6 +15,7 @@ on:
 jobs:
   distribute_release_build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GITHUBAPP_STORE_PASSWORD: '${{ secrets.GITHUBAPP_STORE_PASSWORD }}'
       GITHUBAPP_KEY_PASSWORD: '${{ secrets.GITHUBAPP_KEY_PASSWORD }}'
