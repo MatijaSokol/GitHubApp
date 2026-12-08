@@ -511,7 +511,8 @@ Available versioning tasks include:
 
 ## GitHub Actions
 
-All workflows run on `ubuntu-latest` and share the JDK 21 + Gradle setup in `.github/actions/setup-build`.
+All workflows run on `ubuntu-latest`. All except `claude.yml` share the JDK 21 + Gradle setup in
+`.github/actions/setup-build`.
 Every job has a timeout, so a stuck one stops early: 30 minutes for `claude.yml`, 15 minutes for the rest.
 
 | Workflow                                   | Runs on                                           | What it does                                                                                  |
