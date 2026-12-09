@@ -3,6 +3,7 @@
 This file provides instructions and context for AI coding agents working on the GitHubApp project.
 
 See [README.md](README.md) for the feature overview, build variants, CI workflows, signing, versioning, and API/data notes. This file holds the rules agents must follow. When a change affects both, update both.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the branch and PR workflow, and [SECURITY.md](SECURITY.md) private vulnerability reports.
 
 ## Project Overview
 
@@ -250,3 +251,5 @@ Each feature screen follows a strict **MVI** (Model-View-Intent) pattern:
 `assembleRelease` and `assemble*Release` need the `GITHUBAPP_STORE_PASSWORD` and `GITHUBAPP_KEY_PASSWORD` environment variables; use debug variants for local verification.
 
 CI (`.github/workflows/pr_checks.yml`) runs `static-analysis`, `build-free`, `build-paid` and `unit-test` on every PR; see the GitHub Actions section in [README.md](README.md) for details. Fix new Android Lint findings instead of adding them to `lint-baseline.xml`.
+
+In Claude Code, `/verify` (`.claude/skills/verify/SKILL.md`) runs the same checks locally, with debug builds instead of release ones, and reports each result. When the commands in `pr_checks.yml` change, update the skill, the matching allow rules in `.claude/settings.json` and the commands in `CONTRIBUTING.md` in the same change. Keep the shared permissions limited to what `/verify` runs, and never commit `.claude/settings.local.json`.

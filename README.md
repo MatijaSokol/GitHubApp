@@ -605,6 +605,16 @@ When adding or changing a rule, prefer a focused test class and avoid checks tha
 Konsist adds project-specific value. Run `./gradlew konsist:test` locally, or `./gradlew test` to include Konsist with
 the rest of the unit test lifecycle.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and pull request workflow and the checks to run before pushing.
+Report bugs with the bug report issue template, and vulnerabilities privately as described in
+[SECURITY.md](SECURITY.md).
+
+In Claude Code, `/verify` ([`.claude/skills/verify/SKILL.md`](.claude/skills/verify/SKILL.md)) runs the `pr_checks.yml`
+checks locally, with debug builds instead of release ones, and reports each result. The shared `.claude/settings.json`
+allows only the Gradle commands it needs; personal settings go in `.claude/settings.local.json`, which is git-ignored.
+
 ## Download
 
 Release APKs are published from GitHub Actions artifacts and may also be available on the
