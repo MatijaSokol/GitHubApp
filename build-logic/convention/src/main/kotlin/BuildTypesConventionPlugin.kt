@@ -29,8 +29,8 @@ class BuildTypesConventionPlugin : Plugin<Project> {
                 create("release") {
                     storeFile = project.rootProject.file("release/release.keystore")
                     keyAlias = "githubapp"
-                    storePassword = System.getenv("GITHUBAPP_STORE_PASSWORD")
-                    keyPassword = System.getenv("GITHUBAPP_KEY_PASSWORD")
+                    storePassword = providers.environmentVariable("GITHUBAPP_STORE_PASSWORD").orNull
+                    keyPassword = providers.environmentVariable("GITHUBAPP_KEY_PASSWORD").orNull
                 }
             }
         }
