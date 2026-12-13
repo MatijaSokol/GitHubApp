@@ -3,7 +3,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.kotlin.dsl.configure
-import versioning.Versioning
+import versioning.readAppVersion
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
 
@@ -34,7 +34,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
      * e.g. `GitHubApp-1.3.0.1-prod-paid-release.apk`, so local and CI builds share one convention.
      */
     private fun Project.configureArchivesName() {
-        val versionName = Versioning(rootDir.path).readVersion().versionName
+        val versionName = readAppVersion().versionName
         extensions.configure<BasePluginExtension> {
             archivesName.set("${rootProject.name}-$versionName")
         }
@@ -49,7 +49,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         defaultConfig {
             targetSdk = libs.versions.targetSdk.get().toInt()
 
-            val version = Versioning(rootDir.path).readVersion()
+            val version = readAppVersion()
 
             versionCode = version.versionCode
             versionName = version.versionName

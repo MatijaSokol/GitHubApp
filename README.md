@@ -471,6 +471,13 @@ The Java/JVM version is set once, in [`ConfigureKotlin.kt`](build-logic/conventi
 `build-logic/convention/build.gradle.kts` sets Java 21 separately for compiling the plugins themselves. Builds need
 JDK 21 (see [Requirements](#requirements)).
 
+### Build Performance
+
+The root `gradle.properties` enables parallel builds, the local build cache and the
+[configuration cache](https://docs.gradle.org/current/userguide/configuration_cache.html). Configuration cache problems
+fail the build; fix them instead of turning them into warnings. In build logic, prefer `providers` for reading files and
+environment variables at configuration time, and don't use `Project` inside task actions.
+
 ## Data Notes
 
 Network calls target `https://api.github.com` through Ktor. The current client does not attach a GitHub token,
@@ -493,7 +500,7 @@ data the user would miss, like settings or favorites.
 ## Versioning
 
 App version values live in `release/version.properties` and are read by the custom `githubapp.versioning`
-convention plugin.
+convention plugin. The build fails if the file or any of its values is missing or invalid.
 
 The version name is also part of every build output's file name: `<rootProject.name>-<versionName>-<flavors>-<buildType>`,
 e.g. `app/build/outputs/apk/prodFree/release/GitHubApp-1.3.0.1-prod-free-release.apk`.
