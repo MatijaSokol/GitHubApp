@@ -2,6 +2,8 @@
 
 This file provides instructions and context for AI coding agents working on the GitHubApp project.
 
+This file is the single source of truth for project rules. `CLAUDE.md` only imports it so that Claude Code loads the same rules in every session; add or change rules here, not in `CLAUDE.md`.
+
 See [README.md](README.md) for the feature overview, build variants, CI workflows, signing, versioning, and API/data notes. This file holds the rules agents must follow. When a change affects both, update both.
 [CONTRIBUTING.md](CONTRIBUTING.md) covers the branch and PR workflow, and [SECURITY.md](SECURITY.md) private vulnerability reports.
 
