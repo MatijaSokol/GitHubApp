@@ -13,7 +13,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
     override suspend fun insertRepo(repo: Repo) {
         repoDatabase.transaction {
             with(repo.author) {
-                queries.insertAuthor(
+                val _ = queries.insertAuthor(
                     id = id.toLong(),
                     image_url = image,
                     name = name,
@@ -69,7 +69,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
 
             repos.forEach { repo ->
                 with(repo.author) {
-                    queries.insertAuthor(
+                    val _ = queries.insertAuthor(
                         id = id.toLong(),
                         image_url = image,
                         name = name,

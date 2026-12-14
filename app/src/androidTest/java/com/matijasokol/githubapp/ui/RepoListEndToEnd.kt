@@ -3,7 +3,7 @@ package com.matijasokol.githubapp.ui
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertAny
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst

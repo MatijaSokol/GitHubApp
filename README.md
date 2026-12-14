@@ -468,8 +468,11 @@ The Java/JVM version is set once, in [`ConfigureKotlin.kt`](build-logic/conventi
 - the `java` extension in Kotlin/JVM modules
 - `jvmTarget` of every `KotlinCompile` task, together with the shared compiler flags
 
-`build-logic/convention/build.gradle.kts` sets Java 21 separately for compiling the plugins themselves. Builds need
-JDK 21 (see [Requirements](#requirements)).
+The same file sets `allWarningsAsErrors`, so a Kotlin warning in any module or source set fails the build. Fix the cause,
+or suppress it on the smallest declaration with a short reason, never for a whole module.
+
+`build-logic/convention/build.gradle.kts` sets Java 21 and `allWarningsAsErrors` separately for compiling the plugins
+themselves. Builds need JDK 21 (see [Requirements](#requirements)).
 
 ### Build Performance
 
@@ -600,8 +603,8 @@ and datasource boundaries, datasource contract implementations, package naming a
 (`UseCase` suffix, `operator fun invoke` as the single public declaration, constructor parameters named after their
 type), ViewModel conventions (single constructor, no `Navigator` dependency, `onEvent` as the only public entry point,
 constructor parameters named after their type except Hilt `@Assisted` ones), MVI companion declarations, UI model
-immutable collections, datasource DTO naming/serialization, Compose placement, `UiText`-only resource resolution, data
-class immutability, and wildcard imports.
+immutable collections, datasource DTO naming/serialization, Compose placement, `UiText`-only resource resolution,
+`Color(0x...)` only in `core-ui`'s theme package, data class immutability, and wildcard imports.
 
 They also enforce test coverage and hygiene: every ViewModel and use case has a `<ClassUnderTest>Test` class with a
 class-level `sut` property, unit-test source sets use JUnit Jupiter instead of JUnit 4 (`androidTest` is exempt), and
