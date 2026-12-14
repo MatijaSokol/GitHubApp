@@ -92,7 +92,7 @@ private fun NavigationContent(
         backStack = backStack,
         onBack = {
             scope.launch {
-                navigator.emitDestination(NavigationEvent.GoBack)
+                val _ = navigator.emitDestination(NavigationEvent.GoBack)
             }
         },
         entryDecorators = listOf(

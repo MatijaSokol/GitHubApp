@@ -102,6 +102,7 @@ private fun Project.configureKotlin() {
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions {
             jvmTarget.set(jvmTargetValue)
+            allWarningsAsErrors.set(true)
             freeCompilerArgs.addAll(
                 listOf(
                     "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",

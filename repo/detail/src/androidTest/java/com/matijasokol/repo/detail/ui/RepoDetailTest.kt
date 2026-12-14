@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
@@ -34,7 +34,9 @@ class RepoDetailTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private val repoData = serializeRepoResponseData(this::class.java.getResource("/repo_list_valid.json").readText())
+    private val repoData = serializeRepoResponseData(
+        jsonData = requireNotNull(this::class.java.getResource("/repo_list_valid.json")).readText(),
+    )
     private val repoFullName = "JetBrains/kotlin"
     private val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
     private val uiMapper = RepoDetailsUiMapper()

@@ -2,6 +2,7 @@ package com.matijasokol.githubapp.konsist
 
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
+import org.amshove.kluent.shouldBeEmpty
 import org.junit.jupiter.api.Test
 
 class PresentationKonsistTest {
@@ -11,6 +12,31 @@ class PresentationKonsistTest {
         productionScope.files
             .filter { file -> file.hasImportWithName(STRING_RESOURCE_IMPORT) }
             .assertTrue { file -> file.path.replace('\\', '/').endsWith(UI_TEXT_PATH) }
+    }
+
+    @Test
+    fun `hex color literals are declared only in core-ui theme`() {
+        productionScope.files
+            .filterNot { file -> file.path.normalizedPath().contains(THEME_PATH) }
+            .assertFalse(
+                additionalMessage = "Color(0x...) is allowed only in core-ui's theme package. " +
+                    "Use a MaterialTheme.colorScheme role, or add the color to the theme.",
+            ) { file -> file.text.contains(HEX_COLOR_REGEX) }
+    }
+
+    @Test
+    fun `hex color regex matches only hex color literals`() {
+        listOf(
+            "Color(0xFF000000)",
+            "Color(color = 0xFF000000)",
+            "Color(\n    0XFF000000,\n)",
+        ).filterNot { code -> code.contains(HEX_COLOR_REGEX) }.shouldBeEmpty()
+
+        listOf(
+            "Color.Red",
+            "Color.Transparent",
+            "MaterialTheme.colorScheme.primary",
+        ).filter { code -> code.contains(HEX_COLOR_REGEX) }.shouldBeEmpty()
     }
 
     @Test
@@ -83,3 +109,7 @@ private val forbiddenResourceImports = listOf(
 
 private const val STRING_RESOURCE_IMPORT = "androidx.compose.ui.res.stringResource"
 private const val UI_TEXT_PATH = "/coreui/text/UiText.kt"
+private const val THEME_PATH = "/core-ui/src/main/java/com/matijasokol/coreui/theme/"
+
+/** `Color(0x...)`, also with a named argument or line breaks: `Color(color = 0x...)`. */
+private val HEX_COLOR_REGEX = "\\bColor\\(\\s*(?:\\w+\\s*=\\s*)?0[xX]".toRegex()

@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -79,7 +79,7 @@ class RepoListTest {
         val state = uiMapper.toUiState(
             loadState = Paginator.LoadState.Loaded,
             items = serializeRepoResponseData(
-                jsonData = this::class.java.getResource("/repo_list_valid.json").readText(),
+                jsonData = requireNotNull(this::class.java.getResource("/repo_list_valid.json")).readText(),
             ),
             query = query,
             repoSortType = RepoSortType.Unknown(),
@@ -118,7 +118,7 @@ class RepoListTest {
         val state = uiMapper.toUiState(
             loadState = Paginator.LoadState.Loaded,
             items = serializeRepoResponseData(
-                jsonData = this::class.java.getResource("/repo_list_empty.json").readText(),
+                jsonData = requireNotNull(this::class.java.getResource("/repo_list_empty.json")).readText(),
             ),
             query = query,
             repoSortType = RepoSortType.Unknown(),
