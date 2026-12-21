@@ -379,6 +379,9 @@ Common Gradle commands:
 # Tests for the build-logic convention plugins (e.g. the XML format checker)
 ./gradlew :build-logic:convention:test
 
+# Verify the SQLDelight migrations against the committed schema snapshots
+./gradlew verifySqlDelightMigration
+
 # Android Lint (fails only on issues not in the module's lint-baseline.xml)
 ./gradlew lint
 
@@ -493,6 +496,11 @@ Debug builds log every GitHub API request and response, headers and bodies inclu
 `Network` entries, because Logcat caps a single entry at about 4 KB.
 
 The SQLDelight local database layer is present, but offline/local persistence behavior is still being built out.
+`repo:datasource` keeps a snapshot of every `RepoDatabase` schema version (`<version>.db`) in
+`repo/datasource/src/main/sqldelight/databases`, and `verifySqlDelightMigration` (run by the PR checks) applies the
+`.sqm` migrations to each snapshot and compares the result with the `.sq` files. To change the schema, edit the `.sq`
+files, add `<version>.sqm` that migrates the latest snapshot's version to the next one, run
+`./gradlew :repo:datasource:generateMainRepoDatabaseSchema`, and commit the new snapshot.
 
 ### Backup
 
@@ -538,12 +546,12 @@ cancel each other, so every push gets a full check result.
 
 `pr_checks.yml` jobs run in parallel and upload their reports even when they fail:
 
-| Job               | Command                                                          | Artifact                                    |
-|-------------------|------------------------------------------------------------------|---------------------------------------------|
-| `static-analysis` | `./gradlew ktlintCheck detekt lint xmlFormatCheck --continue`    | `static-analysis-reports`                   |
-| `build-free`      | `./gradlew assembleProdFreeRelease`                              | `GitHubApp-prod-free-release` (kept 2 days) |
-| `build-paid`      | `./gradlew assembleProdPaidRelease`                              | `GitHubApp-prod-paid-release` (kept 2 days) |
-| `unit-test`       | `./gradlew test :build-logic:convention:test` (includes Konsist) | `unit-test-reports`                         |
+| Job               | Command                                                                                 | Artifact                                    |
+|-------------------|-----------------------------------------------------------------------------------------|---------------------------------------------|
+| `static-analysis` | `./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration --continue` | `static-analysis-reports`                   |
+| `build-free`      | `./gradlew assembleProdFreeRelease`                                                     | `GitHubApp-prod-free-release` (kept 2 days) |
+| `build-paid`      | `./gradlew assembleProdPaidRelease`                                                     | `GitHubApp-prod-paid-release` (kept 2 days) |
+| `unit-test`       | `./gradlew test :build-logic:convention:test` (includes Konsist)                        | `unit-test-reports`                         |
 
 `static-analysis` also runs ktlint and Detekt for `build-logic` (through the `:quality` project's `ktlintCheck` and
 `detekt` tasks), and its reports are part of `static-analysis-reports`.

@@ -34,8 +34,8 @@ In [Claude Code](https://claude.com/claude-code), `/verify` runs all of the chec
 Without it, run the same commands yourself:
 
 ```bash
-# ktlint, detekt, Android Lint and XML format
-./gradlew ktlintCheck detekt lint xmlFormatCheck --continue
+# ktlint, detekt, Android Lint, XML format and SQLDelight migrations
+./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration --continue
 
 # Debug builds of the two variants CI builds as release
 ./gradlew assembleProdFreeDebug assembleProdPaidDebug --continue

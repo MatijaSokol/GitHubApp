@@ -3,6 +3,16 @@ plugins {
     alias(libs.plugins.githubapp.sqldelight)
 }
 
+sqldelight {
+    databases {
+        create("RepoDatabase") {
+            packageName.set("com.matijasokol.repo.datasource.cache")
+            // Generate suspending query methods for asynchronous drivers.
+            generateAsync.set(true)
+        }
+    }
+}
+
 dependencies {
     implementation(projects.core)
     implementation(projects.repo.domain)

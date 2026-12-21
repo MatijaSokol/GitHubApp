@@ -119,6 +119,7 @@ Each feature screen follows a strict **MVI** (Model-View-Intent) pattern:
 - Network calls use `safeNetworkCall {}` wrapper returning `Either<NetworkError, T>` (Arrow).
 - DTOs use `@Serializable` (Kotlinx Serialization) and are mapped to domain models via mapper functions.
 - Database operations use SQLDelight-generated APIs.
+- SQLDelight schemas: `githubapp.sqldelight` sets `verifyMigrations` and `schemaOutputDirectory` (`src/main/sqldelight/databases`, relative to the module) for every database; `repo:datasource` creates `RepoDatabase` with its package name and `generateAsync`. A snapshot of every schema version (`<version>.db`) is committed next to the `.sq` files, and `verifySqlDelightMigration` (run by the PR checks and `/verify`) applies the `.sqm` migrations to each snapshot and compares the result with the `.sq` files. To change the schema, edit the `.sq` files, add `<version>.sqm` that migrates the latest snapshot's version to the next one, run `./gradlew :repo:datasource:generateMainRepoDatabaseSchema`, and commit the new snapshot. Never edit or delete a committed snapshot.
 - Local data is re-downloadable cache, so `app/src/main/res/xml/data_extraction_rules.xml` (Android 12+) and `backup_rules.xml` (Android 11 and below) exclude it from Auto Backup and device transfer; `android:allowBackup` stays `true`. If the app starts storing data the user would miss (settings, favorites), replace the excludes with an `<include>` for only that file, since excludes override includes. Never include the cache database, tokens, device IDs, or Keystore-encrypted data. The `device_*` (Direct Boot) domains are unused and not excluded.
 
 ### Dependency Injection
@@ -197,7 +198,7 @@ Each feature screen follows a strict **MVI** (Model-View-Intent) pattern:
 - ✅ Use `ImmutableList` for list properties in state classes.
 - ✅ Write unit tests for ViewModels and use cases.
 - ✅ Use `combine` to derive state from multiple flows.
-- ✅ Run `./gradlew konsist:test`, `./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew xmlFormatCheck`, and `./gradlew lint` before submitting changes (`detekt` and `ktlintCheck` also cover `build-logic`; when changing build-logic, also run `./gradlew :build-logic:convention:test`).
+- ✅ Run `./gradlew konsist:test`, `./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew xmlFormatCheck`, `./gradlew verifySqlDelightMigration`, and `./gradlew lint` before submitting changes (`detekt` and `ktlintCheck` also cover `build-logic`; when changing build-logic, also run `./gradlew :build-logic:convention:test`).
 
 ### Don't
 
@@ -251,6 +252,9 @@ Each feature screen follows a strict **MVI** (Model-View-Intent) pattern:
 
 # Check XML formatting
 ./gradlew xmlFormatCheck
+
+# Verify the SQLDelight migrations against the committed schema snapshots
+./gradlew verifySqlDelightMigration
 ```
 
 `assembleRelease` and `assemble*Release` need the `GITHUBAPP_STORE_PASSWORD` and `GITHUBAPP_KEY_PASSWORD` environment variables; use debug variants for local verification.
