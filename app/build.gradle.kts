@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.githubapp.application)
     alias(libs.plugins.githubapp.application.compose)
+    alias(libs.plugins.githubapp.hilt)
 }
 
 val appId = "com.matijasokol.githubapp"
@@ -55,10 +56,6 @@ dependencies {
 
     implementation(libs.timber)
 
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.android.compiler)
-    ksp(libs.kotlin.metadata.jvm)
-
     implementation(libs.sqldelight.driver.android)
     implementation(libs.sqldelight.async.extensions)
 
@@ -74,7 +71,4 @@ dependencies {
     androidTestImplementation(libs.compose.junit4)
     androidTestImplementation(platform(libs.junit.bom))
     androidTestImplementation(libs.junit.jupiter)
-    androidTestImplementation(libs.hilt.android.testing)
-    kspAndroidTest(libs.hilt.android.compiler)
-    kspAndroidTest(libs.kotlin.metadata.jvm)
 }

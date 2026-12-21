@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.githubapp.library)
+    alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.githubapp.library.compose)
 }
 

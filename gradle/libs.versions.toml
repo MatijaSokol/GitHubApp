@@ -101,7 +101,7 @@ hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testi
 javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javaxInject" }
 
 # Hilt 2.61 reads Kotlin metadata only up to 2.4, so it rejects Kotlin 2.5 classes.
-# Added next to every Hilt KSP processor; remove once a Dagger release supports Kotlin 2.5 metadata.
+# Added next to the Hilt KSP processor by githubapp.hilt; remove once a Dagger release supports Kotlin 2.5 metadata.
 kotlin-metadata-jvm = { group = "org.jetbrains.kotlin", name = "kotlin-metadata-jvm", version.ref = "kotlin" }
 
 ktor-bom = { group = "io.ktor", name = "ktor-bom", version.ref = "ktor" }
@@ -150,6 +150,7 @@ githubapp-library-compose = { id = "githubapp.android.library.compose", version 
 githubapp-jvm-library = { id = "githubapp.jvm.library", version = "unspecified" }
 githubapp-productflavors = { id = "githubapp.productflavors", version = "unspecified" }
 githubapp-buildtypes = { id = "githubapp.buildtypes", version = "unspecified" }
+githubapp-hilt = { id = "githubapp.hilt", version = "unspecified" }
 githubapp-sqldelight = { id = "githubapp.sqldelight", version = "unspecified" }
 githubapp-versioning = { id = "githubapp.versioning", version = "unspecified" }
 githubapp-quality = { id = "githubapp.quality", version = "unspecified" }

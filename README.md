@@ -423,7 +423,14 @@ flowchart LR
     application --> easylauncher["githubapp.easylauncher"]
     library(["githubapp.android.library"]) --> quality
     jvm(["githubapp.jvm.library"]) --> quality
+    hilt(["githubapp.hilt"])
 ```
+
+- **`githubapp.hilt`** (`app`, `repo:datasource`, `repo:list`, `repo:detail`): KSP, and Hilt with its KSP processor
+  (`hilt-android` + `hilt-android-compiler` in Android modules, `hilt-core` + `hilt-compiler` in Kotlin/JVM modules). In
+  `app` it also applies the Hilt Gradle plugin and adds `hilt-android-testing` with its processor for instrumented
+  tests. It is the only place with the `kotlin-metadata-jvm` workaround for Hilt
+  ([#289](https://github.com/MatijaSokol/GitHubApp/issues/289)).
 
 `githubapp.quality` applies the static analysis and formatting checks to every module that uses it:
 
