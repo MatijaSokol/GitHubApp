@@ -516,7 +516,7 @@ convention plugin. The build fails if the file or any of its values is missing o
 The version name is also part of every build output's file name: `<rootProject.name>-<versionName>-<flavors>-<buildType>`,
 e.g. `app/build/outputs/apk/prodFree/release/GitHubApp-1.3.0.1-prod-free-release.apk`.
 
-Available versioning tasks include:
+The versioning tasks are in the `versioning` group, so `./gradlew tasks --group versioning` lists them:
 
 ```bash
 ./gradlew printVersion        # prints version name and version code
