@@ -19,18 +19,14 @@ dependencies {
     implementation(projects.core)
     implementation(projects.repo.domain)
 
-    implementation(project.dependencies.platform(libs.ktor.bom))
+    implementation(platform(libs.ktor.bom))
     implementation(libs.bundles.ktor)
 
-    implementation(libs.arrow.core)
-    implementation(libs.arrow.coroutines)
+    implementation(libs.bundles.arrow)
 
     implementation(libs.javax.inject)
 
     testImplementation(projects.repo.datasourceTest)
     testImplementation(testFixtures(projects.test))
     testImplementation(libs.ktor.client.mock)
-    testImplementation(libs.bundles.test)
-    testImplementation(platform(libs.junit.bom))
-    testRuntimeOnly(libs.junit.platform.launcher)
 }

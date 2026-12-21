@@ -4,30 +4,8 @@ plugins {
     alias(libs.plugins.githubapp.hilt)
 }
 
-val appId = "com.matijasokol.githubapp"
-
 android {
     namespace = "com.matijasokol.githubapp"
-
-    sourceSets.getByName("free") {
-        java {
-            directories.add("src/free/java")
-        }
-    }
-
-    sourceSets.getByName("paid") {
-        java {
-            directories.add("src/paid/java")
-        }
-    }
-
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-            merges += "META-INF/LICENSE.md"
-            merges += "META-INF/LICENSE-notice.md"
-        }
-    }
 }
 
 dependencies {
@@ -59,16 +37,7 @@ dependencies {
     implementation(libs.sqldelight.driver.android)
     implementation(libs.sqldelight.async.extensions)
 
-    debugImplementation(libs.compose.ui.test.manifest)
-
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.bundles.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
-
     androidTestImplementation(testFixtures(projects.test))
     androidTestImplementation(projects.repo.datasourceTest)
     androidTestImplementation(libs.test.runner)
-    androidTestImplementation(libs.compose.junit4)
-    androidTestImplementation(platform(libs.junit.bom))
-    androidTestImplementation(libs.junit.jupiter)
 }

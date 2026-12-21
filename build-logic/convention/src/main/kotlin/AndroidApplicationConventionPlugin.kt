@@ -3,6 +3,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePluginExtension
 import org.gradle.kotlin.dsl.configure
+import versioning.Versioning
 import versioning.readAppVersion
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
@@ -10,17 +11,20 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         with(project) {
             applyPlugins()
-            extensions.configure<ApplicationExtension> { configureAndroid(this) }
-            configureArchivesName()
-            configureKotlinAndroid()
+            val appVersion = readAppVersion()
+            extensions.configure<ApplicationExtension> {
+                configureAndroidCommon(this)
+                configureAndroid(this, appVersion)
+                configureProductFlavors(this)
+                configureBuildTypes(this)
+            }
+            configureArchivesName(appVersion)
         }
     }
 
     private fun Project.applyPlugins() {
         with(pluginManager) {
             apply(libs.plugins.android.application)
-            apply(libs.plugins.githubapp.productflavors)
-            apply(libs.plugins.githubapp.buildtypes)
             apply(libs.plugins.githubapp.versioning)
             apply(libs.plugins.githubapp.quality)
             apply(libs.plugins.githubapp.easylauncher)
@@ -31,14 +35,16 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
      * Output files are named `<AppName>-<versionName>-<flavors>-<buildType>`,
      * e.g. `GitHubApp-1.3.0.1-prod-paid-release.apk`, so local and CI builds share one convention.
      */
-    private fun Project.configureArchivesName() {
-        val versionName = readAppVersion().versionName
+    private fun Project.configureArchivesName(appVersion: Versioning.Version) {
         extensions.configure<BasePluginExtension> {
-            archivesName.set("${rootProject.name}-$versionName")
+            archivesName.set("${rootProject.name}-${appVersion.versionName}")
         }
     }
 
-    private fun Project.configureAndroid(applicationExtension: ApplicationExtension) = applicationExtension.apply {
+    private fun Project.configureAndroid(
+        applicationExtension: ApplicationExtension,
+        appVersion: Versioning.Version,
+    ) = applicationExtension.apply {
         buildFeatures {
             buildConfig = true
             resValues = true
@@ -46,12 +52,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
         defaultConfig {
             targetSdk = libs.versions.targetSdk.get().toInt()
-
-            val version = readAppVersion()
-
-            versionCode = version.versionCode
-            versionName = version.versionName
-
+            versionCode = appVersion.versionCode
+            versionName = appVersion.versionName
             testInstrumentationRunner = "com.matijasokol.githubapp.CustomTestRunner"
         }
     }
