@@ -8,8 +8,10 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(project: Project) {
         with(project) {
             applyPlugins()
-            extensions.configure<LibraryExtension> { configureAndroid(this) }
-            configureKotlinAndroid()
+            extensions.configure<LibraryExtension> {
+                configureAndroidCommon(this)
+                configureAndroid(this)
+            }
         }
     }
 
@@ -20,7 +22,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         }
     }
 
-    private fun Project.configureAndroid(libraryExtension: LibraryExtension) = libraryExtension.apply {
+    private fun configureAndroid(libraryExtension: LibraryExtension) = libraryExtension.apply {
         buildFeatures {
             resValues = true
         }

@@ -5,15 +5,11 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
 
     override fun apply(project: Project) {
         with(project) {
-            applyPlugins()
+            with(pluginManager) {
+                apply(libs.plugins.kotlin.jvm)
+                apply(libs.plugins.githubapp.quality)
+            }
             configureKotlinJvm()
-        }
-    }
-
-    private fun Project.applyPlugins() {
-        with(pluginManager) {
-            apply(libs.plugins.kotlin.jvm)
-            apply(libs.plugins.githubapp.quality)
         }
     }
 }

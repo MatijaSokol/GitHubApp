@@ -1,4 +1,6 @@
 [versions]
+# Java/JVM bytecode target of every module and of build-logic.
+java = "21"
 compileSdk = "37"
 # Minor API level of compileSdk (37.2). targetSdk only accepts whole API levels.
 compileSdkMinor = "2"
@@ -124,7 +126,7 @@ ktlint-cli = { group = "com.pinterest.ktlint", name = "ktlint-cli", version.ref 
 # Dependencies of the included build-logic
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
-ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
+compose-compiler-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
 sqldelight-gradlePlugin = { group = "app.cash.sqldelight", name = "gradle-plugin", version.ref = "sqldelight" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
 detekt-formatting = { group = "io.gitlab.arturbosch.detekt", name = "detekt-formatting", version.ref = "detekt" }
@@ -148,8 +150,6 @@ githubapp-library = { id = "githubapp.android.library", version = "unspecified" 
 githubapp-application-compose = { id = "githubapp.android.application.compose", version = "unspecified" }
 githubapp-library-compose = { id = "githubapp.android.library.compose", version = "unspecified" }
 githubapp-jvm-library = { id = "githubapp.jvm.library", version = "unspecified" }
-githubapp-productflavors = { id = "githubapp.productflavors", version = "unspecified" }
-githubapp-buildtypes = { id = "githubapp.buildtypes", version = "unspecified" }
 githubapp-hilt = { id = "githubapp.hilt", version = "unspecified" }
 githubapp-sqldelight = { id = "githubapp.sqldelight", version = "unspecified" }
 githubapp-versioning = { id = "githubapp.versioning", version = "unspecified" }
@@ -178,8 +178,13 @@ compose-debug = [
     "compose-tooling",
 ]
 
+arrow = [
+    "arrow-core",
+    "arrow-coroutines",
+]
+
+# Unit test libraries every module gets from the convention plugins, next to JUnit Jupiter.
 test = [
-    "junit-jupiter",
     "mockk",
     "kluent",
     "turbine",

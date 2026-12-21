@@ -8,13 +8,23 @@ plugins {
 group = "com.matijasokol.githubapp.buildlogic"
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.toVersion(libs.versions.java.get())
+    targetCompatibility = JavaVersion.toVersion(libs.versions.java.get())
+}
+
+// JVM test suites are still @Incubating in Gradle.
+@Suppress("UnstableApiUsage")
+testing {
+    suites {
+        named<JvmTestSuite>("test") {
+            useJUnitJupiter(libs.versions.junitBom)
+        }
+    }
 }
 
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
+        jvmTarget.set(JvmTarget.fromTarget(libs.versions.java.get()))
         allWarningsAsErrors.set(true)
     }
 }
@@ -22,6 +32,7 @@ tasks.withType<KotlinCompile>().configureEach {
 dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
+    compileOnly(libs.compose.compiler.gradlePlugin)
     compileOnly(libs.sqldelight.gradlePlugin)
     compileOnly(libs.detekt.gradlePlugin)
     compileOnly(libs.easylauncher.gradlePlugin)
@@ -29,14 +40,7 @@ dependencies {
     // used for type safe access to version catalog
     compileOnly(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
 
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
     testImplementation(libs.kluent)
-    testRuntimeOnly(libs.junit.platform.launcher)
-}
-
-tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
 }
 
 gradlePlugin {
@@ -68,14 +72,6 @@ gradlePlugin {
         register("versioningPlugin") {
             id = "githubapp.versioning"
             implementationClass = "versioning.VersioningPlugin"
-        }
-        register("productFlavorsPlugin") {
-            id = "githubapp.productflavors"
-            implementationClass = "ProductFlavorsConventionPlugin"
-        }
-        register("buildTypesPlugin") {
-            id = "githubapp.buildtypes"
-            implementationClass = "BuildTypesConventionPlugin"
         }
         register("sqldelightPlugin") {
             id = "githubapp.sqldelight"

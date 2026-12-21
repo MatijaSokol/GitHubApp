@@ -6,14 +6,6 @@ plugins {
 
 android {
     namespace = "com.matijasokol.repo.detail"
-
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-            merges += "META-INF/LICENSE.md"
-            merges += "META-INF/LICENSE-notice.md"
-        }
-    }
 }
 
 dependencies {
@@ -28,21 +20,12 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
 
-    implementation(libs.arrow.core)
-    implementation(libs.arrow.coroutines)
-
-    debugImplementation(libs.compose.ui.test.manifest)
+    implementation(libs.bundles.arrow)
 
     testImplementation(testFixtures(projects.test))
     testImplementation(projects.repo.datasourceTest)
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.bundles.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
 
     androidTestImplementation(testFixtures(projects.test))
     androidTestImplementation(projects.repo.datasourceTest)
     androidTestImplementation(libs.kotlinx.coroutines.test)
-    androidTestImplementation(libs.compose.junit4)
-    androidTestImplementation(platform(libs.junit.bom))
-    androidTestImplementation(libs.junit.jupiter)
 }

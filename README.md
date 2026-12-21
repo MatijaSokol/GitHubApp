@@ -336,10 +336,12 @@ export GITHUBAPP_STORE_PASSWORD=...
 export GITHUBAPP_KEY_PASSWORD=...
 ```
 
-Release builds run R8 with code minification, obfuscation and resource shrinking, configured in the
-`githubapp.buildtypes` convention plugin. `app/proguard-rules.pro` only adds rules that the libraries' bundled consumer
-rules don't cover, currently keeping line numbers (with source file names hidden) for crash reports. Each release
-build writes `app/build/outputs/mapping/<variant>/mapping.txt`; keep it to retrace obfuscated stack traces.
+Release builds run R8 with code minification, obfuscation and resource shrinking, configured by the
+`githubapp.android.application` convention plugin
+([`ConfigureBuildTypes.kt`](build-logic/convention/src/main/kotlin/ConfigureBuildTypes.kt)).
+`app/proguard-rules.pro` only adds rules that the libraries' bundled consumer rules don't cover, currently keeping line
+numbers (with source file names hidden) for crash reports. Each release build writes
+`app/build/outputs/mapping/<variant>/mapping.txt`; keep it to retrace obfuscated stack traces.
 
 Common Gradle commands:
 
@@ -412,25 +414,64 @@ in the version catalog, and modules reference each other through type-safe proje
 Plugins are registered in [`build-logic/convention/build.gradle.kts`](build-logic/convention/build.gradle.kts) and
 exposed to modules through `githubapp-*` aliases in the `[plugins]` table of the version catalog.
 
-The plugins that compose others:
+Modules apply the rounded plugins; an arrow means that a plugin applies another one. `githubapp.quality` is also
+applied directly by the `:quality` project.
 
 ```mermaid
 flowchart LR
-    application(["githubapp.android.application"]) --> productflavors["githubapp.productflavors"]
-    application --> buildtypes["githubapp.buildtypes"]
-    application --> versioning["githubapp.versioning"]
+    application(["githubapp.android.application"]) --> versioning["githubapp.versioning"]
     application --> quality["githubapp.quality"]
     application --> easylauncher["githubapp.easylauncher"]
     library(["githubapp.android.library"]) --> quality
     jvm(["githubapp.jvm.library"]) --> quality
+    applicationCompose(["githubapp.android.application.compose"])
+    libraryCompose(["githubapp.android.library.compose"])
     hilt(["githubapp.hilt"])
+    sqldelight(["githubapp.sqldelight"])
 ```
 
+- **`githubapp.android.application`** (`app`): the shared Android setup (below), target SDK, version code and name,
+  `buildConfig`, `CustomTestRunner`, the `environment` × `mode` flavors
+  ([`ConfigureProductFlavors.kt`](build-logic/convention/src/main/kotlin/ConfigureProductFlavors.kt)), build types,
+  signing and R8 ([`ConfigureBuildTypes.kt`](build-logic/convention/src/main/kotlin/ConfigureBuildTypes.kt)), and the
+  output file name.
+- **`githubapp.android.library`** (`core-ui`, `repo:list`, `repo:detail`): the shared Android setup and
+  `AndroidJUnitRunner`.
+- **`githubapp.android.application.compose`** and **`githubapp.android.library.compose`** (`app`, `core-ui`,
+  `repo:list`, `repo:detail`): the Compose compiler plugin, the Compose BOM and libraries, the Compose UI test
+  dependencies (`ui-test-junit4` for `androidTest`, `ui-test-manifest` for debug), the Compose and Coil opt-ins, and the
+  optional compiler reports.
+- **`githubapp.jvm.library`** (`core`, `repo:domain`, `repo:datasource`, `repo:datasource-test`, `test`, `konsist`): the
+  Kotlin JVM plugin, Java compatibility, the shared Kotlin compiler options and JUnit Jupiter unit tests.
 - **`githubapp.hilt`** (`app`, `repo:datasource`, `repo:list`, `repo:detail`): KSP, and Hilt with its KSP processor
   (`hilt-android` + `hilt-android-compiler` in Android modules, `hilt-core` + `hilt-compiler` in Kotlin/JVM modules). In
   `app` it also applies the Hilt Gradle plugin and adds `hilt-android-testing` with its processor for instrumented
   tests. It is the only place with the `kotlin-metadata-jvm` workaround for Hilt
   ([#289](https://github.com/MatijaSokol/GitHubApp/issues/289)).
+- **`githubapp.sqldelight`** (`repo:datasource`): SQLDelight with its coroutines extensions, and `verifyMigrations` and
+  `schemaOutputDirectory` for every database. The module creates `RepoDatabase` with its package name (see
+  [Data Notes](#data-notes)).
+- **`githubapp.versioning`**, **`githubapp.quality`** and **`githubapp.easylauncher`**: applied through the other
+  conventions; see [Versioning](#versioning), the checks below, and the [debug launcher ribbon](#debug-launcher-ribbon).
+
+The application and library conventions share one setup on AGP's `CommonExtension`
+([`ConfigureAndroid.kt`](build-logic/convention/src/main/kotlin/ConfigureAndroid.kt)): compile SDK 37.2 and minimum SDK
+from the version catalog, Java compatibility, the packaging excludes and merges for license files, Android Lint
+([`ConfigureLint.kt`](build-logic/convention/src/main/kotlin/ConfigureLint.kt)), unit tests and the Kotlin compiler
+options. Shared logic lives in internal `Project.configure*` functions; the plugin classes only apply plugins and call
+them. Modules apply the `kotlinx.serialization` plugin through its catalog alias only where they declare `@Serializable`
+types (`core-ui`, `repo:datasource`).
+
+Unit tests are set up by the conventions
+([`ConfigureTests.kt`](build-logic/convention/src/main/kotlin/ConfigureTests.kt)), so module build files only add their
+own test dependencies (`testFixtures(projects.test)`, `repo:datasource-test`, Konsist, the Ktor mock engine):
+
+- Android modules get the JUnit BOM, `junit-jupiter`, the `test` bundle (MockK, Kluent, Turbine,
+  kotlinx-coroutines-test) and `junit-platform-launcher`, and every `Test` task runs on the JUnit Platform.
+- Kotlin/JVM modules use the `test` [JVM test suite](https://docs.gradle.org/current/userguide/jvm_test_suite_plugin.html)
+  with `useJUnitJupiter(libs.versions.junitBom)`, which adds JUnit Jupiter and the launcher, plus the `test` bundle.
+- `build-logic` uses a JVM test suite of its own, with Kluent.
+- Instrumented tests (`androidTest`) use JUnit 4 and get no Jupiter dependency.
 
 `githubapp.quality` applies the static analysis and formatting checks to every module that uses it:
 
@@ -440,8 +481,6 @@ flowchart LR
   `testFixtures`); test-only rule excludes match any `src/test*` or `src/androidTest*` folder
 - **ktlint**: covers the same `*.kt`/`*.kts` files; `ktlintCheck` (with an HTML report in `build/reports/ktlint.html`)
   and `ktlintFormat`
-- **Android Lint**, configured through [`ConfigureLint.kt`](build-logic/convention/src/main/kotlin/ConfigureLint.kt)
-  in application and library modules
 - **`xmlFormatCheck`** (task in [`quality/`](build-logic/convention/src/main/kotlin/quality)): checks XML under the
   module's `src/` for indentation in multiples of 4 (a tab counts as 4), trailing whitespace and a final newline, and
   writes `build/reports/xml-format.txt`. It is wired into `check` wherever the module has one.
@@ -471,18 +510,22 @@ A misspelled or removed module fails at compile time of the build script rather 
 
 ### Java and JVM Version
 
-The Java/JVM version is set once, in [`ConfigureKotlin.kt`](build-logic/convention/src/main/kotlin/ConfigureKotlin.kt)
-(`JavaVersion.VERSION_21` and `JvmTarget.JVM_21`), and applied by the convention plugins to:
+The Java/JVM version is set once, as the `java` version in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+[`VersionCatalogExt.kt`](build-logic/convention/src/main/kotlin/VersionCatalogExt.kt) reads it as `javaVersion` and
+`jvmTarget`, and the convention plugins apply it to:
 
 - Android `compileOptions` (`sourceCompatibility` / `targetCompatibility`) in application and library modules
 - the `java` extension in Kotlin/JVM modules
-- `jvmTarget` of every `KotlinCompile` task, together with the shared compiler flags
+- `jvmTarget` of every Kotlin JVM compile task
 
-The same file sets `allWarningsAsErrors`, so a Kotlin warning in any module or source set fails the build. Fix the cause,
-or suppress it on the smallest declaration with a short reason, never for a whole module.
+[`ConfigureKotlin.kt`](build-logic/convention/src/main/kotlin/ConfigureKotlin.kt) sets the other compiler options on
+every module's `kotlin` extension: `allWarningsAsErrors`, `-Xreturn-value-checker=full`, and the coroutines opt-ins
+(`ExperimentalCoroutinesApi`, `FlowPreview`) through `compilerOptions.optIn`. A Kotlin warning in any module or source
+set fails the build. Fix the cause, or suppress it on the smallest declaration with a short reason, never for a whole
+module.
 
-`build-logic/convention/build.gradle.kts` sets Java 21 and `allWarningsAsErrors` separately for compiling the plugins
-themselves. Builds need JDK 21 (see [Requirements](#requirements)).
+`build-logic/convention/build.gradle.kts` reads the same `java` catalog version and sets `allWarningsAsErrors` for
+compiling the plugins themselves. Builds need JDK 21 (see [Requirements](#requirements)).
 
 ### Build Performance
 
