@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.githubapp.library)
     alias(libs.plugins.githubapp.library.compose)
+    alias(libs.plugins.githubapp.hilt)
 }
 
 android {
@@ -29,10 +30,6 @@ dependencies {
 
     implementation(libs.arrow.core)
     implementation(libs.arrow.coroutines)
-
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.android.compiler)
-    ksp(libs.kotlin.metadata.jvm)
 
     debugImplementation(libs.compose.ui.test.manifest)
 

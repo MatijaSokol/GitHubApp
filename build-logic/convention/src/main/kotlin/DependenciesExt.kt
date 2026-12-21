@@ -16,6 +16,14 @@ internal fun DependencyHandlerScope.api(dependencyNotation: Any) {
     add("api", dependencyNotation)
 }
 
+internal fun DependencyHandlerScope.ksp(dependencyNotation: Any) {
+    add("ksp", dependencyNotation)
+}
+
+internal fun DependencyHandlerScope.kspAndroidTest(dependencyNotation: Any) {
+    add("kspAndroidTest", dependencyNotation)
+}
+
 internal fun DependencyHandlerScope.detektPlugins(dependencyNotation: Any) {
     add("detektPlugins", dependencyNotation)
 }

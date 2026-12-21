@@ -19,8 +19,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     private fun Project.applyPlugins() {
         with(pluginManager) {
             apply(libs.plugins.android.application)
-            apply(libs.plugins.ksp)
-            apply(libs.plugins.hilt)
             apply(libs.plugins.githubapp.productflavors)
             apply(libs.plugins.githubapp.buildtypes)
             apply(libs.plugins.githubapp.versioning)

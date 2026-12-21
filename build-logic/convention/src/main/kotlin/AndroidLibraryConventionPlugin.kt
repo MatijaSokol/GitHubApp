@@ -17,8 +17,6 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         with(pluginManager) {
             apply(libs.plugins.android.library)
             apply(libs.plugins.githubapp.quality)
-            apply(libs.plugins.ksp)
-            apply(libs.plugins.kotlinx.serialization)
         }
     }
 

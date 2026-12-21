@@ -61,6 +61,10 @@ gradlePlugin {
             id = "githubapp.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
         }
+        register("hiltPlugin") {
+            id = "githubapp.hilt"
+            implementationClass = "HiltConventionPlugin"
+        }
         register("versioningPlugin") {
             id = "githubapp.versioning"
             implementationClass = "versioning.VersioningPlugin"

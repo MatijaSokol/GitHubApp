@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.githubapp.jvm.library)
+    alias(libs.plugins.githubapp.hilt)
     alias(libs.plugins.githubapp.sqldelight)
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 sqldelight {
@@ -22,10 +24,6 @@ dependencies {
 
     implementation(libs.arrow.core)
     implementation(libs.arrow.coroutines)
-
-    implementation(libs.hilt.core)
-    ksp(libs.hilt.compiler)
-    ksp(libs.kotlin.metadata.jvm)
 
     implementation(libs.javax.inject)
 
