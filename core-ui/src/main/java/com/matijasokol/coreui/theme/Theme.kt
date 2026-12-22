@@ -29,6 +29,7 @@ fun GitHubAppTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    // Not `val [...]`: detekt 1.23.8 can't parse it and reports the `remember` import as unused (#292).
     val (colorScheme, shimmerColors) = remember(darkTheme, dynamicColor, context) {
         when {
             dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {

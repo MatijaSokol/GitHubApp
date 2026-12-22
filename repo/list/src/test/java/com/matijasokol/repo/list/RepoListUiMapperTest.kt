@@ -92,7 +92,7 @@ class RepoListUiMapperTest {
             1_000_000 to "1m",
             1_250_000 to "1.3m",
             Int.MAX_VALUE to "2.1b",
-        ).forEach { (count, expected) ->
+        ).forEach { [count, expected] ->
             formatCompactCount(count) shouldBeEqualTo expected
         }
     }
