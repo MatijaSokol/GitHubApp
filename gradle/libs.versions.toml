@@ -47,7 +47,7 @@ timber = "5.0.1"
 
 detekt = "1.23.8"
 detektCompose = "0.4.28"
-ktlint = "1.8.0"
+ktlint = "2.0.0"
 
 easylauncher = "6.4.1"
 
@@ -121,7 +121,7 @@ arrow-coroutines = { group = "io.arrow-kt", name = "arrow-fx-coroutines", versio
 
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
-ktlint-cli = { group = "com.pinterest.ktlint", name = "ktlint-cli", version.ref = "ktlint" }
+ktlint-cli = { group = "io.github.ktlint.core", name = "ktlint-cli", version.ref = "ktlint" }
 
 # Dependencies of the included build-logic
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }

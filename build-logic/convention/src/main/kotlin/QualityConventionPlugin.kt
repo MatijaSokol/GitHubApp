@@ -2,7 +2,12 @@ import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.Configuration
 import org.gradle.api.attributes.Bundling
+import org.gradle.api.attributes.Category
+import org.gradle.api.attributes.LibraryElements
+import org.gradle.api.attributes.Usage
+import org.gradle.api.attributes.java.TargetJvmEnvironment
 import org.gradle.api.file.ConfigurableFileTree
 import org.gradle.api.tasks.JavaExec
 import org.gradle.kotlin.dsl.configure
@@ -54,7 +59,7 @@ class QualityConventionPlugin : Plugin<Project> {
     }
 
     private fun Project.configureKtlint(quality: QualityExtension) {
-        val ktlintConfiguration = configurations.create("ktlint")
+        val ktlintConfiguration = createKtlintConfiguration()
 
         val reportFile = layout.buildDirectory.file("reports/ktlint.html")
 
@@ -65,7 +70,7 @@ class QualityConventionPlugin : Plugin<Project> {
 
             group = "Verification"
             description = "Check Kotlin code style."
-            mainClass.set("com.pinterest.ktlint.Main")
+            mainClass.set("io.github.ktlint.core.Main")
             classpath = ktlintConfiguration
             args = listOf("--reporter=plain", "--reporter=html,output=${reportFile.get().asFile.absolutePath}")
             argumentProviders.add(KtlintSourceArguments(quality.kotlinSources))
@@ -77,20 +82,36 @@ class QualityConventionPlugin : Plugin<Project> {
 
             group = "Formatting"
             description = "Fix Kotlin code style deviations."
-            mainClass.set("com.pinterest.ktlint.Main")
+            mainClass.set("io.github.ktlint.core.Main")
             classpath = ktlintConfiguration
-            jvmArgs = listOf("--add-opens=java.base/java.lang=ALL-UNNAMED")
             args = listOf("-F")
             argumentProviders.add(KtlintSourceArguments(quality.kotlinSources))
         }
+    }
 
-        dependencies {
-            ktlintConfiguration(libs.ktlint.cli) {
-                attributes {
-                    attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
-                }
+    /**
+     * The attributes are set on the configuration, not on the ktlint dependency, so that they also apply to transitive
+     * dependencies. Without them Gradle can't choose a variant of guava and caffeine in `:quality`, which has no JVM or
+     * Android plugin to supply defaults.
+     */
+    private fun Project.createKtlintConfiguration(): Configuration {
+        val ktlintConfiguration = configurations.create("ktlint") {
+            isCanBeConsumed = false
+            attributes {
+                attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+                attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+                attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+                attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+                attribute(
+                    TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+                    objects.named(TargetJvmEnvironment.STANDARD_JVM),
+                )
             }
         }
+        dependencies {
+            ktlintConfiguration(libs.ktlint.cli)
+        }
+        return ktlintConfiguration
     }
 
     private fun Project.configureXmlFormatCheck() {
