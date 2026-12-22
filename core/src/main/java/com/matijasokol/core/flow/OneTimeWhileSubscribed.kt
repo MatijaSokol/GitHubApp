@@ -28,7 +28,7 @@ class OneTimeWhileSubscribed(
 
     override fun command(subscriptionCount: StateFlow<Int>): Flow<SharingCommand> =
         combine(hasCollected, subscriptionCount, ::Pair)
-            .transformLatest { (collected, count) ->
+            .transformLatest { [collected, count] ->
                 if (count > 0 && !collected) {
                     emit(SharingCommand.START)
                     hasCollected.update { true }

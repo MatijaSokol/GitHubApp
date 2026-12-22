@@ -56,7 +56,7 @@ fun RepoDetailPanel(
 
 @Composable
 private fun MetricCard(stat: String, modifier: Modifier = Modifier) {
-    val (label, value) = stat.toLabelAndValue()
+    val [label, value] = stat.toLabelAndValue()
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -80,7 +80,7 @@ private fun MetricCard(stat: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun MetadataCard(stat: String, modifier: Modifier = Modifier) {
-    val (label, value) = stat.toLabelAndValue()
+    val [label, value] = stat.toLabelAndValue()
     Surface(
         modifier = modifier,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -103,7 +103,7 @@ private fun MetadataCard(stat: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun DescriptionCard(stat: String) {
-    val (label, value) = stat.toLabelAndValue()
+    val [label, value] = stat.toLabelAndValue()
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.secondaryContainer,

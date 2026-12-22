@@ -90,7 +90,7 @@ class RepoDetailTest {
         // Values can repeat across cards (watchers and stars are always equal), so each value is
         // matched next to its own label instead of on its own.
         state.repoUi.info.forEach { infoText ->
-            val (label, value) = infoText.asString(resources).split(":", limit = 2)
+            val [label, value] = infoText.asString(resources).split(":", limit = 2)
             composeTestRule
                 .onNode(hasText(label) and hasAnySibling(hasText(value.trim())), useUnmergedTree = true)
                 .assertExists()
