@@ -49,21 +49,21 @@ GitHubApp/
 
 ## Tech Stack
 
-| Layer           | Technology                                                                |
-|-----------------|---------------------------------------------------------------------------|
-| Language        | Kotlin with Coroutines + Flow                                             |
-| UI              | Jetpack Compose with Material 3 and Backdrop                              |
-| Navigation      | Navigation 3 with Shared Element Transitions                              |
-| Networking      | Ktor + Kotlinx Serialization                                              |
-| Local Database  | SQLDelight                                                                |
-| Background Work | Coroutines + Flow                                                         |
-| Image Loading   | Coil 3                                                                    |
-| DI              | Hilt                                                                      |
-| Error Handling  | Arrow                                                                     |
-| Logging         | `AppLogger` abstraction backed by Timber (debug builds only)              |
-| Testing         | JUnit 6, MockK, Turbine, Kluent                                           |
-| Quality         | Ktlint, Detekt, Android Lint, XML format, Konsist architecture tests      |
-| Build           | Gradle convention plugins + Version Catalog (`gradle/libs.versions.toml`) |
+| Layer           | Technology                                                                                       |
+|-----------------|--------------------------------------------------------------------------------------------------|
+| Language        | Kotlin with Coroutines + Flow                                                                    |
+| UI              | Jetpack Compose with Material 3 and Backdrop                                                     |
+| Navigation      | Navigation 3 with Shared Element Transitions                                                     |
+| Networking      | Ktor + Kotlinx Serialization                                                                     |
+| Local Database  | SQLDelight                                                                                       |
+| Background Work | Coroutines + Flow                                                                                |
+| Image Loading   | Coil 3                                                                                           |
+| DI              | Hilt                                                                                             |
+| Error Handling  | Arrow                                                                                            |
+| Logging         | `AppLogger` abstraction backed by Timber (debug builds only)                                     |
+| Testing         | JUnit 6, MockK, Turbine, Kluent                                                                  |
+| Quality         | Ktlint, Detekt, Android Lint, XML format, Compose Stability Analyzer, Konsist architecture tests |
+| Build           | Gradle convention plugins + Version Catalog (`gradle/libs.versions.toml`)                        |
 
 ## Code Conventions
 
@@ -150,6 +150,8 @@ Each feature screen follows a strict **MVI** (Model-View-Intent) pattern:
 - Use `githubapp.hilt` for Hilt instead of adding Hilt and its KSP processor by hand. It applies KSP, adds `hilt-android` + `hilt-android-compiler` (Android) or `hilt-core` + `hilt-compiler` (Kotlin/JVM), and in `app` the Hilt Gradle plugin and `hilt-android-testing` with its `kspAndroidTest` processor. The `kotlin-metadata-jvm` workaround (#289) lives only in `HiltConventionPlugin`. The library conventions apply neither KSP nor `kotlinx.serialization`; modules that declare `@Serializable` types apply `alias(libs.plugins.kotlinx.serialization)` themselves.
 - The Java/JVM target comes from the `java` version in `gradle/libs.versions.toml` (`javaVersion`/`jvmTarget` in `VersionCatalogExt.kt`), for every module and for `build-logic/convention/build.gradle.kts`. Change it there; never hardcode it. Project-wide opt-ins go through `compilerOptions.optIn` on the `kotlin` extension (`configureKotlinCompilerOptions`, and `configureAndroidCompose` for the Compose and Coil ones), not `-opt-in=` arguments.
 - Compose compiler reports are off by default; `-Pgithubapp.enableComposeCompilerReports=true` writes them to `<module>/build/compose_metrics` through the `composeCompiler { }` extension.
+- The Compose conventions apply the Compose Stability Analyzer (`configureComposeStability` in `ConfigureComposeStability.kt`), which compares every composable with the baseline committed in `<module>/stability`. Only `devFreeDebug` (`app`) and `debug` (libraries) have a baseline; the tasks of the other variants are disabled, and the build fails if the checked variant's tasks don't exist (e.g. after renaming a flavor). The check fails on any stability change (improvements too), on an added or removed composable, on a changed number of parameters, and on a missing baseline. It passes when only a parameter's name or type, or the visibility, changes, so update the baseline yourself then. Fix regressions instead of accepting them; for intentional changes run `./gradlew devFreeDebugStabilityDump debugStabilityDump`, commit the `.stability` files and explain the reason in the PR. Never edit those files by hand.
+- The analyzer works only with the exact Kotlin version it was built for, so update `composeStabilityAnalyzer` and `kotlin` together, and wait with a Kotlin update until a matching release exists. Don't turn that requirement off. After updating the analyzer, move a baseline (e.g. `core-ui/stability/core-ui-debug.stability`) away temporarily and make sure `./gradlew :core-ui:debugStabilityCheck` fails, because the plugin can also skip the check and pass, e.g. when it finds no compiler output. Its tracing runtime is excluded from every configuration, so `@TraceRecomposition` and `@IgnoreStabilityReport` aren't available.
 - `build-logic` compiles against the third-party Gradle plugins as `compileOnly`, so their classes come from the root build's classpath: keep a root `apply false` for every plugin the conventions apply by ID.
 - The configuration cache, build cache and parallel builds are enabled in the root `gradle.properties`. Keep build logic compatible: don't use `Project` inside task actions, prefer `providers` for reading files and environment variables at configuration time, and fix configuration cache problems instead of turning them into warnings.
 - Release builds use R8 (`isMinifyEnabled` and `isShrinkResources` in `ConfigureBuildTypes.kt`). Add rules to `app/proguard-rules.pro` only when the libraries' consumer rules don't cover a case, with a comment saying why. When adding reflection, new `@Serializable` types used outside Ktor/Navigation, or resources looked up by name, run a release variant (e.g. `assembleProdPaidRelease`) on a device and check the affected flows, including process-death restore.
@@ -206,7 +208,7 @@ Each feature screen follows a strict **MVI** (Model-View-Intent) pattern:
 - ✅ Use `ImmutableList` for list properties in state classes.
 - ✅ Write unit tests for ViewModels and use cases.
 - ✅ Use `combine` to derive state from multiple flows.
-- ✅ Run `./gradlew konsist:test`, `./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew xmlFormatCheck`, `./gradlew verifySqlDelightMigration`, and `./gradlew lint` before submitting changes (`detekt` and `ktlintCheck` also cover `build-logic`; when changing build-logic, also run `./gradlew :build-logic:convention:test`).
+- ✅ Run `./gradlew konsist:test`, `./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew xmlFormatCheck`, `./gradlew verifySqlDelightMigration`, `./gradlew devFreeDebugStabilityCheck debugStabilityCheck`, and `./gradlew lint` before submitting changes (`detekt` and `ktlintCheck` also cover `build-logic`; when changing build-logic, also run `./gradlew :build-logic:convention:test`).
 
 ### Don't
 
@@ -263,6 +265,12 @@ Each feature screen follows a strict **MVI** (Model-View-Intent) pattern:
 
 # Verify the SQLDelight migrations against the committed schema snapshots
 ./gradlew verifySqlDelightMigration
+
+# Compare the stability of all composables with the committed baselines
+./gradlew devFreeDebugStabilityCheck debugStabilityCheck
+
+# Update the stability baselines (only for intentional changes)
+./gradlew devFreeDebugStabilityDump debugStabilityDump
 ```
 
 `assembleRelease` and `assemble*Release` need the `GITHUBAPP_STORE_PASSWORD` and `GITHUBAPP_KEY_PASSWORD` environment variables; use debug variants for local verification.

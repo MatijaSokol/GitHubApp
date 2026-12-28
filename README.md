@@ -239,21 +239,21 @@ flowchart LR
 
 ## Tech Stack
 
-| Category             | Technology                                                                     |
-|----------------------|--------------------------------------------------------------------------------|
-| Language             | Kotlin                                                                         |
-| Background work      | Coroutines, Flow                                                               |
-| UI                   | Jetpack Compose, Material 3, Backdrop                                          |
-| Navigation           | Navigation 3, Shared element transitions                                       |
-| Networking           | Ktor, Kotlinx Serialization                                                    |
-| Local storage        | SQLDelight (offline/local persistence is work in progress)                     |
-| Images               | Coil                                                                           |
-| Dependency injection | Hilt                                                                           |
-| Error handling       | Arrow                                                                          |
-| Logging              | `AppLogger` abstraction backed by Timber (debug builds only)                   |
-| Testing              | JUnit, MockK, Turbine, Kluent, Compose UI tests                                |
-| Quality              | Ktlint, Detekt, Compose Detekt rules, Android Lint, Konsist architecture tests |
-| Build                | AGP, Gradle, convention plugins, version catalog, Kotlin DSL                   |
+| Category             | Technology                                                                                                 |
+|----------------------|------------------------------------------------------------------------------------------------------------|
+| Language             | Kotlin                                                                                                     |
+| Background work      | Coroutines, Flow                                                                                           |
+| UI                   | Jetpack Compose, Material 3, Backdrop                                                                      |
+| Navigation           | Navigation 3, Shared element transitions                                                                   |
+| Networking           | Ktor, Kotlinx Serialization                                                                                |
+| Local storage        | SQLDelight (offline/local persistence is work in progress)                                                 |
+| Images               | Coil                                                                                                       |
+| Dependency injection | Hilt                                                                                                       |
+| Error handling       | Arrow                                                                                                      |
+| Logging              | `AppLogger` abstraction backed by Timber (debug builds only)                                               |
+| Testing              | JUnit, MockK, Turbine, Kluent, Compose UI tests                                                            |
+| Quality              | Ktlint, Detekt, Compose Detekt rules, Compose Stability Analyzer, Android Lint, Konsist architecture tests |
+| Build                | AGP, Gradle, convention plugins, version catalog, Kotlin DSL                                               |
 
 ## Requirements
 
@@ -384,6 +384,12 @@ Common Gradle commands:
 # Verify the SQLDelight migrations against the committed schema snapshots
 ./gradlew verifySqlDelightMigration
 
+# Compare the stability of all composables with the committed baselines
+./gradlew devFreeDebugStabilityCheck debugStabilityCheck
+
+# Update the stability baselines (only for intentional changes)
+./gradlew devFreeDebugStabilityDump debugStabilityDump
+
 # Android Lint (fails only on issues not in the module's lint-baseline.xml)
 ./gradlew lint
 
@@ -439,8 +445,9 @@ flowchart LR
   `AndroidJUnitRunner`.
 - **`githubapp.android.application.compose`** and **`githubapp.android.library.compose`** (`app`, `core-ui`,
   `repo:list`, `repo:detail`): the Compose compiler plugin, the Compose BOM and libraries, the Compose UI test
-  dependencies (`ui-test-junit4` for `androidTest`, `ui-test-manifest` for debug), the Compose and Coil opt-ins, and the
-  optional compiler reports.
+  dependencies (`ui-test-junit4` for `androidTest`, `ui-test-manifest` for debug), the Compose and Coil opt-ins, the
+  optional compiler reports, and the [Compose stability check](#compose-stability-check)
+  ([`ConfigureComposeStability.kt`](build-logic/convention/src/main/kotlin/ConfigureComposeStability.kt)).
 - **`githubapp.jvm.library`** (`core`, `repo:domain`, `repo:datasource`, `repo:datasource-test`, `test`, `konsist`): the
   Kotlin JVM plugin, Java compatibility, the shared Kotlin compiler options and JUnit Jupiter unit tests.
 - **`githubapp.hilt`** (`app`, `repo:datasource`, `repo:list`, `repo:detail`): KSP, and Hilt with its KSP processor
@@ -489,6 +496,24 @@ own test dependencies (`testFixtures(projects.test)`, `repo:datasource-test`, Ko
 ([`quality/build.gradle.kts`](quality/build.gradle.kts)) applies `githubapp.quality` to the `build-logic` sources through
 `githubappQuality { kotlinSources.setFrom(...) }`. The usual `ktlintCheck`, `ktlintFormat` and `detekt` commands cover it
 too, with reports in `quality/build/reports`.
+
+### Compose Stability Check
+
+The [Compose Stability Analyzer](https://github.com/skydoves/compose-stability-analyzer) compares the stability of every
+composable with the baseline committed in `<module>/stability`. The build fails on any stability change (improvements
+too), on an added or removed composable, on a missing baseline, and when the checked variant (`devFreeDebug` for `app`,
+`debug` for the libraries) no longer exists.
+
+```bash
+# Compare with the baselines (app, then the libraries)
+./gradlew devFreeDebugStabilityCheck debugStabilityCheck
+
+# Update the baselines
+./gradlew devFreeDebugStabilityDump debugStabilityDump
+```
+
+Fix regressions instead of updating the baselines. For intentional changes, commit the new baselines and explain why in
+the PR. The analyzer works only with the exact Kotlin version it was built for, so update the two together.
 
 ### Type-Safe Project Accessors
 
@@ -596,23 +621,24 @@ cancel each other, so every push gets a full check result.
 
 `pr_checks.yml` jobs run in parallel and upload their reports even when they fail:
 
-| Job               | Command                                                                                 | Artifact                                    |
-|-------------------|-----------------------------------------------------------------------------------------|---------------------------------------------|
-| `static-analysis` | `./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration --continue` | `static-analysis-reports`                   |
-| `build-free`      | `./gradlew assembleProdFreeRelease`                                                     | `GitHubApp-prod-free-release` (kept 2 days) |
-| `build-paid`      | `./gradlew assembleProdPaidRelease`                                                     | `GitHubApp-prod-paid-release` (kept 2 days) |
-| `unit-test`       | `./gradlew test :build-logic:convention:test` (includes Konsist)                        | `unit-test-reports`                         |
+| Job               | Command                                                                                                                                | Artifact                                    |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
+| `static-analysis` | `./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration devFreeDebugStabilityCheck debugStabilityCheck --continue` | `static-analysis-reports`                   |
+| `build-free`      | `./gradlew assembleProdFreeRelease`                                                                                                    | `GitHubApp-prod-free-release` (kept 2 days) |
+| `build-paid`      | `./gradlew assembleProdPaidRelease`                                                                                                    | `GitHubApp-prod-paid-release` (kept 2 days) |
+| `unit-test`       | `./gradlew test :build-logic:convention:test` (includes Konsist)                                                                       | `unit-test-reports`                         |
 
 `static-analysis` also runs ktlint and Detekt for `build-logic` (through the `:quality` project's `ktlintCheck` and
 `detekt` tasks), and its reports are part of `static-analysis-reports`.
 
 Android Lint fails only on issues missing from the module's `lint-baseline.xml`. Regenerate the baselines with
-`./gradlew updateLintBaseline` only when intentionally accepting existing issues.
+`./gradlew updateLintBaseline` only when intentionally accepting existing issues. The
+[Compose stability check](#compose-stability-check) compares the composables with the committed baselines.
 
 Dependabot checks Gradle and GitHub Actions dependencies monthly and proposes only versions released at least 7 days ago.
 `androidx.*` and `com.android.*` skip that wait, because Google Maven has no release dates for most versions and
 Dependabot ignores versions without a date.
-Compose updates are grouped into one PR, and so are Kotlin, KSP and Hilt/Dagger updates.
+Compose updates are grouped into one PR, and so are Kotlin, KSP, Hilt/Dagger and Compose Stability Analyzer updates.
 Its PRs are labelled `dependencies` (GitHub Actions PRs also get `Github Actions`); both labels must exist in the
 repository, since Dependabot skips missing ones. Review requests come from `.github/CODEOWNERS`, which assigns
 `gradle/libs.versions.toml`, `gradle/wrapper/`, `.github/workflows/` and `.github/actions/` to `@MatijaSokol`.

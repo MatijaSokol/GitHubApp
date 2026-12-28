@@ -33,6 +33,7 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.compiler.gradlePlugin)
+    compileOnly(libs.compose.stability.gradlePlugin)
     compileOnly(libs.sqldelight.gradlePlugin)
     compileOnly(libs.detekt.gradlePlugin)
     compileOnly(libs.easylauncher.gradlePlugin)
