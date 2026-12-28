@@ -7,6 +7,7 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
         with(project) {
             applyPlugins()
             configureAndroidCompose()
+            configureComposeStability(checkedVariant = "debug")
         }
     }
 
@@ -14,6 +15,7 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
         with(pluginManager) {
             apply(libs.plugins.android.library)
             apply(libs.plugins.kotlin.compose.compiler)
+            apply(libs.plugins.compose.stability.analyzer)
         }
     }
 }

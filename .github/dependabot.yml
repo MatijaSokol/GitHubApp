@@ -25,7 +25,7 @@ updates:
       compose:
         patterns:
           - "androidx.compose*"
-      # KSP and Hilt depend on the Kotlin version, so update them in one PR.
+      # KSP, Hilt and the Compose Stability Analyzer depend on the Kotlin version, so update them in one PR.
       # "org.jetbrains.kotlin*" would also match the separately released org.jetbrains.kotlinx libraries.
       kotlin-toolchain:
         patterns:
@@ -33,6 +33,7 @@ updates:
           - "org.jetbrains.kotlin.*"
           - "com.google.devtools.ksp*"
           - "com.google.dagger*"
+          - "com.github.skydoves*"
   - package-ecosystem: "github-actions"
     directories:
       - "/"

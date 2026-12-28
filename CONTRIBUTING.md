@@ -34,8 +34,9 @@ In [Claude Code](https://claude.com/claude-code), `/verify` runs all of the chec
 Without it, run the same commands yourself:
 
 ```bash
-# ktlint, detekt, Android Lint, XML format and SQLDelight migrations
-./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration --continue
+# ktlint, detekt, Android Lint, XML format, SQLDelight migrations and Compose stability
+./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration \
+  devFreeDebugStabilityCheck debugStabilityCheck --continue
 
 # Debug builds of the two variants CI builds as release
 ./gradlew assembleProdFreeDebug assembleProdPaidDebug --continue
@@ -44,5 +45,6 @@ Without it, run the same commands yourself:
 ./gradlew test :build-logic:convention:test --continue
 ```
 
-`./gradlew ktlintFormat` fixes most ktlint findings. CI builds release variants with R8, which the debug builds above
-don't cover.
+`./gradlew ktlintFormat` fixes most ktlint findings. If the Compose stability check fails, see
+[Compose stability check](README.md#compose-stability-check). CI builds release variants with R8, which the debug
+builds above don't cover.

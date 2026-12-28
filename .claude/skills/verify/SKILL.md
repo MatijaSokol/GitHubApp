@@ -1,12 +1,12 @@
 ---
 name: verify
-description: Run the same checks as the PR checks CI workflow (ktlint, detekt, Android Lint, XML format, SQLDelight migrations, debug builds, unit, Konsist and build-logic tests) and report each result. Use before pushing or opening a pull request.
+description: Run the same checks as the PR checks CI workflow (ktlint, detekt, Android Lint, XML format, SQLDelight migrations, Compose stability, debug builds, unit, Konsist and build-logic tests) and report each result. Use before pushing or opening a pull request.
 ---
 
 # Verify
 
 Run the checks from `.github/workflows/pr_checks.yml` locally and report each result. Only check: don't edit files,
-regenerate lint baselines or run `ktlintFormat`.
+regenerate lint or stability baselines, or run `ktlintFormat`.
 
 ## Run
 
@@ -17,7 +17,7 @@ minutes, so use a 10-minute timeout or run them in the background and wait for e
 1. Static analysis (CI job `static-analysis`):
 
    ```bash
-   ./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration --continue
+   ./gradlew ktlintCheck detekt lint xmlFormatCheck verifySqlDelightMigration devFreeDebugStabilityCheck debugStabilityCheck --continue
    ```
 
 2. Builds (CI jobs `build-free` and `build-paid`, as debug variants because release builds need signing passwords):
@@ -44,6 +44,7 @@ If a task did not run because something it depends on failed, report its check a
 | Android Lint          | `lint*`                                                     | `<module>/build/reports/lint-results*`        |
 | XML format            | `xmlFormatCheck`                                            | `<module>/build/reports/xml-format.txt`       |
 | SQLDelight migrations | `verify*Migration`                                          | none, see the console output                  |
+| Compose stability     | `*StabilityCheck`                                           | none, see the console output                  |
 | Free debug build      | `:app:assembleProdFreeDebug`                                |                                               |
 | Paid debug build      | `:app:assembleProdPaidDebug`                                |                                               |
 | Unit tests            | `test*` in all modules except `:konsist` and `:build-logic` | `<module>/build/reports/tests/`               |
