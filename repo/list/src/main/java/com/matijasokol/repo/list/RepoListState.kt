@@ -17,7 +17,7 @@ data class RepoListState(
 )
 
 data class RepoListItem(
-    val id: Int,
+    val id: Long,
     val fullName: String,
     val name: String,
     val authorName: String,

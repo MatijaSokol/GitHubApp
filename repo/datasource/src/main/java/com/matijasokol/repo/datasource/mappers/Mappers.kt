@@ -26,7 +26,7 @@ fun RepoDto.toRepo() = Repo(
 )
 
 fun RepoEntity.toRepo(authorEntity: AuthorEntity) = Repo(
-    id = id.toInt(),
+    id = id,
     name = name,
     fullName = fullName,
     author = authorEntity.toAuthor(),
@@ -51,7 +51,7 @@ fun AuthorDto.toAuthor() = Author(
 )
 
 fun AuthorEntity.toAuthor() = Author(
-    id = id.toInt(),
+    id = id,
     name = name,
     image = image_url,
     profileUrl = profile_url,

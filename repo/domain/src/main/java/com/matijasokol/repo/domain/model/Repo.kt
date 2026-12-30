@@ -3,7 +3,7 @@ package com.matijasokol.repo.domain.model
 import java.util.Date
 
 data class Repo(
-    val id: Int,
+    val id: Long,
     val name: String,
     val fullName: String,
     val author: Author,

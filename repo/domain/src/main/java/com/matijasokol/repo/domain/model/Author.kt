@@ -1,7 +1,7 @@
 package com.matijasokol.repo.domain.model
 
 data class Author(
-    val id: Int,
+    val id: Long,
     val name: String,
     val image: String,
     val profileUrl: String,
