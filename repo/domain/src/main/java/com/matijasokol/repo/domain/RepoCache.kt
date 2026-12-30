@@ -8,7 +8,7 @@ interface RepoCache {
 
     suspend fun insertRepos(repos: List<Repo>)
 
-    suspend fun getRepo(repoId: Int): Repo
+    suspend fun getRepo(repoId: Long): Repo
 
     suspend fun getAllRepos(): List<Repo>
 
@@ -16,7 +16,7 @@ interface RepoCache {
 
     suspend fun replaceRepos(repos: List<Repo>)
 
-    suspend fun updateFollowersCount(count: Int, authorId: Int)
+    suspend fun updateFollowersCount(count: Int, authorId: Long)
 
-    suspend fun updateReposCount(count: Int, authorId: Int)
+    suspend fun updateReposCount(count: Int, authorId: Long)
 }

@@ -28,7 +28,7 @@ class RepoCacheFake(private val repoDatabaseFake: RepoDatabaseFake) : RepoCache 
         repos.forEach { repo -> insertRepo(repo) }
     }
 
-    override suspend fun getRepo(repoId: Int): Repo = repoDatabaseFake.repos.first { repo -> repo.id == repoId }
+    override suspend fun getRepo(repoId: Long): Repo = repoDatabaseFake.repos.first { repo -> repo.id == repoId }
 
     override suspend fun getAllRepos(): List<Repo> = repoDatabaseFake.repos
 
@@ -43,7 +43,7 @@ class RepoCacheFake(private val repoDatabaseFake: RepoDatabaseFake) : RepoCache 
         }
     }
 
-    override suspend fun updateFollowersCount(count: Int, authorId: Int) {
+    override suspend fun updateFollowersCount(count: Int, authorId: Long) {
         if (repoDatabaseFake.repos.isEmpty()) return
 
         repoDatabaseFake.repos.replaceAll {
@@ -59,7 +59,7 @@ class RepoCacheFake(private val repoDatabaseFake: RepoDatabaseFake) : RepoCache 
         }
     }
 
-    override suspend fun updateReposCount(count: Int, authorId: Int) {
+    override suspend fun updateReposCount(count: Int, authorId: Long) {
         if (repoDatabaseFake.repos.isEmpty()) return
 
         repoDatabaseFake.repos.replaceAll {

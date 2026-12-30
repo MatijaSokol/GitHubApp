@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AuthorDto(
     @SerialName("id")
-    val id: Int,
+    val id: Long,
     @SerialName("avatar_url")
     val imageUrl: String,
     @SerialName("login")

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class RepoDto(
     @SerialName("id")
-    val id: Int,
+    val id: Long,
     @SerialName("name")
     val name: String,
     @SerialName("full_name")

@@ -14,7 +14,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
         repoDatabase.transaction {
             with(repo.author) {
                 val _ = queries.insertAuthor(
-                    id = id.toLong(),
+                    id = id,
                     image_url = image,
                     name = name,
                     profile_url = profileUrl,
@@ -27,7 +27,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
 
             with(repo) {
                 val _ = queries.insertRepo(
-                    id = id.toLong(),
+                    id = id,
                     name = name,
                     fullName = fullName,
                     forks = forksCount.toLong(),
@@ -35,7 +35,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
                     open_issues = issuesCount.toLong(),
                     stars = starsCount.toLong(),
                     updated_at = com.matijasokol.repo.domain.DateUtils.fromDateToString(lastUpdated),
-                    author_id = author.id.toLong(),
+                    author_id = author.id,
                     topics = Json.encodeToString(topics),
                     language = language,
                     url = url,
@@ -49,8 +49,8 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
         repos.forEach { repo -> insertRepo(repo) }
     }
 
-    override suspend fun getRepo(repoId: Int): Repo {
-        val repoEntity = queries.getRepo(repoId.toLong()).executeAsOne()
+    override suspend fun getRepo(repoId: Long): Repo {
+        val repoEntity = queries.getRepo(repoId).executeAsOne()
         val authorEntity = queries.getAuthor(repoEntity.author_id).executeAsOne()
         return repoEntity.toRepo(authorEntity)
     }
@@ -70,7 +70,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
             repos.forEach { repo ->
                 with(repo.author) {
                     val _ = queries.insertAuthor(
-                        id = id.toLong(),
+                        id = id,
                         image_url = image,
                         name = name,
                         profile_url = profileUrl,
@@ -83,7 +83,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
 
                 with(repo) {
                     val _ = queries.insertRepo(
-                        id = id.toLong(),
+                        id = id,
                         name = name,
                         fullName = fullName,
                         forks = forksCount.toLong(),
@@ -91,7 +91,7 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
                         open_issues = issuesCount.toLong(),
                         stars = starsCount.toLong(),
                         updated_at = com.matijasokol.repo.domain.DateUtils.fromDateToString(lastUpdated),
-                        author_id = author.id.toLong(),
+                        author_id = author.id,
                         topics = Json.encodeToString(topics),
                         language = language,
                         url = url,
@@ -102,11 +102,11 @@ class RepoCacheImpl @Inject constructor(private val repoDatabase: RepoDatabase) 
         }
     }
 
-    override suspend fun updateFollowersCount(count: Int, authorId: Int) {
-        val _ = queries.updateFollowersCount(count.toLong(), authorId.toLong())
+    override suspend fun updateFollowersCount(count: Int, authorId: Long) {
+        val _ = queries.updateFollowersCount(count.toLong(), authorId)
     }
 
-    override suspend fun updateReposCount(count: Int, authorId: Int) {
-        val _ = queries.updateReposCount(count.toLong(), authorId.toLong())
+    override suspend fun updateReposCount(count: Int, authorId: Long) {
+        val _ = queries.updateReposCount(count.toLong(), authorId)
     }
 }
