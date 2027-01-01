@@ -41,7 +41,7 @@ ktor = "3.6.2"
 hilt = "2.61"
 javaxInject = "1"
 
-arrow = "2.3.0.1"
+arrow = "2.4.0"
 
 timber = "5.0.1"
 
