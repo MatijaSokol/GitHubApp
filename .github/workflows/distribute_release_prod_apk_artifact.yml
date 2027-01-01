@@ -12,6 +12,9 @@ on:
           - free
           - paid
 
+permissions:
+  contents: read
+
 jobs:
   distribute_release_build:
     runs-on: ubuntu-latest
