@@ -46,7 +46,7 @@ arrow = "2.3.0.1"
 timber = "5.0.1"
 
 detekt = "1.23.8"
-detektCompose = "0.4.28"
+detektCompose = "0.7.0"
 ktlint = "2.0.0"
 # Works only with the exact Kotlin version it was built for (0.16.0: Kotlin 2.5.0), so update both together.
 composeStabilityAnalyzer = "0.16.0"
